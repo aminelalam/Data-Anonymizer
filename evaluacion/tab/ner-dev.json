@@ -1,0 +1,26 @@
+{
+  "particion": "dev",
+  "documentos": 127,
+  "modelo": "core_web_md",
+  "version_modelo": "3.7.1",
+  "spacy": "3.7.5",
+  "sha256_predicciones_base": "6d9a34684c52ac789bbf206fa2dc264ca1706a4b80fade9611103a29b83e4f84",
+  "segundos_carga": 0.692,
+  "reglas": {
+    "directas": 438,
+    "directas_cubiertas": 403,
+    "documentos_con_directa_residual": 16,
+    "cuasi": 6647,
+    "cuasi_cubiertas": 3074
+  },
+  "union": {
+    "directas": 438,
+    "directas_cubiertas": 425,
+    "documentos_con_directa_residual": 8,
+    "cuasi": 6647,
+    "cuasi_cubiertas": 4091
+  },
+  "propuestas_ner_con_algun_caracter_nuevo": 3591,
+  "de_ellas_sin_solape_con_ninguna_mencion_a_proteger": 2138,
+  "segundos_inferencia_y_puntuacion": 11.886
+}

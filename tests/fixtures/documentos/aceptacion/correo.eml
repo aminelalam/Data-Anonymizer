@@ -1,0 +1,40 @@
+From: Auditora Sintetica <remitente@example.invalid>
+To: revisor@example.invalid
+Cc: archivo@example.invalid
+Subject: =?utf-8?q?Revisi=C3=B3n_de_conciliaci=C3=B3n?=
+Message-ID: <cabecera-tecnica@example.invalid>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="ofuscador-partes-0002"
+
+--ofuscador-partes-0002
+Content-Type: multipart/alternative; boundary="ofuscador-alternativas-0001"
+
+--ofuscador-alternativas-0001
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Consulta de Nila Bruma
+Ajuste de 20 EUR.
+-- 
+Firma sintética
+> Historial de muestra
+
+--ofuscador-alternativas-0001
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Consulta de Nila Bruma</p><p>Ajuste de 20 EUR.</p><img src=3D"https://pixe=
+l.example.invalid/imagen"><blockquote>Historial de muestra</blockquote>
+
+--ofuscador-alternativas-0001--
+
+--ofuscador-partes-0002
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="cuenta-privada.txt"
+MIME-Version: 1.0
+
+QURKVU5UTy1PTUlUSURP
+
+--ofuscador-partes-0002--

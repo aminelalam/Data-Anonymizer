@@ -1,0 +1,196 @@
+{
+  "split": "test",
+  "digest": "cd0f0f15f84a8739654c7cf30c6be8ce27b051ef73974d39d792a0cb8c846379",
+  "browser": "158.0.4370.33",
+  "worker": "worker-D-POHgzc.js",
+  "documents": 127,
+  "exported": 124,
+  "blocked": 3,
+  "blockedByFinalScan": 3,
+  "findings": 3646,
+  "withFindings": 127,
+  "exposedAmongExported": 124,
+  "directExposedAmongExported": 16,
+  "exportedWithAllAnnotatedDirectCovered": 108,
+  "exportedWithDirectBeyondTitle": 15,
+  "blockedWithResidualDirect": 1,
+  "proposalsOutsideRequired": 204,
+  "characters": 647638,
+  "charactersSuppressed": 50108,
+  "categories": {
+    "CODE": {
+      "total": 351,
+      "covered": 267,
+      "partial": 2,
+      "untouched": 82,
+      "onlyTitleVisible": 0
+    },
+    "PERSON": {
+      "total": 1121,
+      "covered": 822,
+      "partial": 56,
+      "untouched": 243,
+      "onlyTitleVisible": 26
+    },
+    "DATETIME": {
+      "total": 2728,
+      "covered": 1823,
+      "partial": 79,
+      "untouched": 826,
+      "onlyTitleVisible": 0
+    },
+    "ORG": {
+      "total": 1065,
+      "covered": 169,
+      "partial": 114,
+      "untouched": 782,
+      "onlyTitleVisible": 0
+    },
+    "LOC": {
+      "total": 494,
+      "covered": 197,
+      "partial": 23,
+      "untouched": 274,
+      "onlyTitleVisible": 0
+    },
+    "DEM": {
+      "total": 474,
+      "covered": 1,
+      "partial": 1,
+      "untouched": 472,
+      "onlyTitleVisible": 0
+    },
+    "MISC": {
+      "total": 411,
+      "covered": 0,
+      "partial": 5,
+      "untouched": 406,
+      "onlyTitleVisible": 0
+    },
+    "QUANTITY": {
+      "total": 287,
+      "covered": 1,
+      "partial": 7,
+      "untouched": 279,
+      "onlyTitleVisible": 0
+    }
+  },
+  "identifierTypes": {
+    "DIRECT": {
+      "total": 407,
+      "covered": 359,
+      "partial": 28,
+      "untouched": 20,
+      "onlyTitleVisible": 25
+    },
+    "QUASI": {
+      "total": 6524,
+      "covered": 2921,
+      "partial": 259,
+      "untouched": 3344,
+      "onlyTitleVisible": 1
+    }
+  },
+  "typeByIdentifier": {
+    "DIRECT/CODE": {
+      "total": 145,
+      "covered": 140,
+      "partial": 1,
+      "untouched": 4,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/PERSON": {
+      "total": 251,
+      "covered": 216,
+      "partial": 26,
+      "untouched": 9,
+      "onlyTitleVisible": 25
+    },
+    "QUASI/PERSON": {
+      "total": 870,
+      "covered": 606,
+      "partial": 30,
+      "untouched": 234,
+      "onlyTitleVisible": 1
+    },
+    "QUASI/DATETIME": {
+      "total": 2723,
+      "covered": 1820,
+      "partial": 79,
+      "untouched": 824,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/ORG": {
+      "total": 1059,
+      "covered": 169,
+      "partial": 113,
+      "untouched": 777,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/LOC": {
+      "total": 494,
+      "covered": 197,
+      "partial": 23,
+      "untouched": 274,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/DEM": {
+      "total": 474,
+      "covered": 1,
+      "partial": 1,
+      "untouched": 472,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/MISC": {
+      "total": 411,
+      "covered": 0,
+      "partial": 5,
+      "untouched": 406,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/CODE": {
+      "total": 206,
+      "covered": 127,
+      "partial": 1,
+      "untouched": 78,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/QUANTITY": {
+      "total": 287,
+      "covered": 1,
+      "partial": 7,
+      "untouched": 279,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/DATETIME": {
+      "total": 5,
+      "covered": 3,
+      "partial": 0,
+      "untouched": 2,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/ORG": {
+      "total": 6,
+      "covered": 0,
+      "partial": 1,
+      "untouched": 5,
+      "onlyTitleVisible": 0
+    }
+  },
+  "firstBlockCause": {
+    "PERSONA": 1,
+    "LUGAR": 2
+  },
+  "residualDirectGroups": {
+    "solo_tratamiento_profesional": 25,
+    "persona_una_palabra": 3,
+    "persona_varias_palabras": 4,
+    "codigo_numerico_con_barra": 1,
+    "persona_con_inicial": 2,
+    "codigo_con_letras": 4,
+    "DATETIME": 2,
+    "ORG": 6,
+    "persona_con_tratamiento": 1
+  },
+  "exportedWithResidualQuasi": 124
+}

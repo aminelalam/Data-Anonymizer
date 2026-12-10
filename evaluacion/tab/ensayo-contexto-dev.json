@@ -1,0 +1,191 @@
+{
+  "split": "dev",
+  "digest": "8c3c7306f46b8d54debeb38ae11d8b0b8bcf4bdccbc3b6f13c12ad7be16893ec",
+  "browser": "158.0.4370.33",
+  "worker": "worker-gV3t0SvH.js",
+  "documents": 127,
+  "exported": 64,
+  "blocked": 63,
+  "blockedByFinalScan": 63,
+  "findings": 3697,
+  "withFindings": 127,
+  "exposedAmongExported": 64,
+  "directExposedAmongExported": 11,
+  "exportedWithAllAnnotatedDirectCovered": 53,
+  "exportedWithDirectBeyondTitle": 11,
+  "blockedWithResidualDirect": 8,
+  "proposalsOutsideRequired": 189,
+  "characters": 668796,
+  "charactersSuppressed": 49570,
+  "categories": {
+    "CODE": {
+      "total": 459,
+      "covered": 420,
+      "partial": 4,
+      "untouched": 35,
+      "onlyTitleVisible": 0
+    },
+    "PERSON": {
+      "total": 1226,
+      "covered": 930,
+      "partial": 55,
+      "untouched": 241,
+      "onlyTitleVisible": 25
+    },
+    "DATETIME": {
+      "total": 2686,
+      "covered": 1838,
+      "partial": 88,
+      "untouched": 760,
+      "onlyTitleVisible": 0
+    },
+    "ORG": {
+      "total": 1018,
+      "covered": 85,
+      "partial": 15,
+      "untouched": 918,
+      "onlyTitleVisible": 0
+    },
+    "QUANTITY": {
+      "total": 326,
+      "covered": 3,
+      "partial": 10,
+      "untouched": 313,
+      "onlyTitleVisible": 0
+    },
+    "LOC": {
+      "total": 443,
+      "covered": 139,
+      "partial": 15,
+      "untouched": 289,
+      "onlyTitleVisible": 0
+    },
+    "MISC": {
+      "total": 380,
+      "covered": 0,
+      "partial": 2,
+      "untouched": 378,
+      "onlyTitleVisible": 0
+    },
+    "DEM": {
+      "total": 547,
+      "covered": 1,
+      "partial": 0,
+      "untouched": 546,
+      "onlyTitleVisible": 0
+    }
+  },
+  "identifierTypes": {
+    "DIRECT": {
+      "total": 438,
+      "covered": 395,
+      "partial": 5,
+      "untouched": 38,
+      "onlyTitleVisible": 0
+    },
+    "QUASI": {
+      "total": 6647,
+      "covered": 3021,
+      "partial": 184,
+      "untouched": 3442,
+      "onlyTitleVisible": 25
+    }
+  },
+  "typeByIdentifier": {
+    "DIRECT/CODE": {
+      "total": 157,
+      "covered": 148,
+      "partial": 2,
+      "untouched": 7,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/PERSON": {
+      "total": 268,
+      "covered": 241,
+      "partial": 3,
+      "untouched": 24,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/DATETIME": {
+      "total": 2677,
+      "covered": 1832,
+      "partial": 88,
+      "untouched": 757,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/PERSON": {
+      "total": 958,
+      "covered": 689,
+      "partial": 52,
+      "untouched": 217,
+      "onlyTitleVisible": 25
+    },
+    "QUASI/ORG": {
+      "total": 1017,
+      "covered": 85,
+      "partial": 15,
+      "untouched": 917,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/QUANTITY": {
+      "total": 326,
+      "covered": 3,
+      "partial": 10,
+      "untouched": 313,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/LOC": {
+      "total": 443,
+      "covered": 139,
+      "partial": 15,
+      "untouched": 289,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/MISC": {
+      "total": 377,
+      "covered": 0,
+      "partial": 2,
+      "untouched": 375,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/DATETIME": {
+      "total": 9,
+      "covered": 6,
+      "partial": 0,
+      "untouched": 3,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/DEM": {
+      "total": 547,
+      "covered": 1,
+      "partial": 0,
+      "untouched": 546,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/CODE": {
+      "total": 302,
+      "covered": 272,
+      "partial": 2,
+      "untouched": 28,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/MISC": {
+      "total": 3,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 3,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/ORG": {
+      "total": 1,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 1,
+      "onlyTitleVisible": 0
+    }
+  },
+  "firstBlockCause": {
+    "LUGAR": 60,
+    "PERSONA": 3
+  }
+}

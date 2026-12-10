@@ -1,0 +1,67 @@
+[
+  {
+    "paquete": "xlsx",
+    "version": "0.20.3",
+    "licenciaDeclarada": "Apache-2.0",
+    "licenciaEnPaquete": "package/LICENSE",
+    "repositorio": "https://git.sheetjs.com/SheetJS/sheetjs",
+    "url": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "archivo": "recursos/paquetes/xlsx-0.20.3.tgz",
+    "bytes": 2409319,
+    "sha256": "8dc73fc3b00203e72d176e85b50938627c7b086e607c682e8d3c22c02bb99fe8",
+    "integridadPublicada": null,
+    "integridadLocal": "sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA=="
+  },
+  {
+    "paquete": "pdfjs-dist",
+    "version": "6.5.438",
+    "licenciaDeclarada": "Apache-2.0",
+    "licenciaEnPaquete": "package/LICENSE",
+    "repositorio": "git+https://github.com/mozilla/pdf.js.git",
+    "url": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
+    "archivo": "recursos/paquetes/pdfjs-dist-6.5.438.tgz",
+    "bytes": 9144013,
+    "sha256": "7461aefcd27c4ef0dd76f9ca5760f09466eb6b3f934432670c12132e7b3d6faa",
+    "integridadPublicada": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==",
+    "integridadLocal": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA=="
+  },
+  {
+    "paquete": "postal-mime",
+    "version": "4.2.1",
+    "licenciaDeclarada": "MIT-0",
+    "licenciaEnPaquete": "package/LICENSE.txt",
+    "repositorio": "git+https://github.com/postalsys/postal-mime.git",
+    "url": "https://registry.npmjs.org/postal-mime/-/postal-mime-4.2.1.tgz",
+    "archivo": "recursos/paquetes/postal-mime-4.2.1.tgz",
+    "bytes": 266322,
+    "sha256": "dad2b616bad1b49df28308446d4ce28bb8e377c07c469217721b692eeb750ae0",
+    "integridadPublicada": "sha512-uFQnu6TPJe5IGzj3ZIjzAYCk7qnVYM3KFvo0JpRFftJKtxJcUSMgTaWsIXDakTKfN71fUULhjNNVbNonim5f0Q==",
+    "integridadLocal": "sha512-uFQnu6TPJe5IGzj3ZIjzAYCk7qnVYM3KFvo0JpRFftJKtxJcUSMgTaWsIXDakTKfN71fUULhjNNVbNonim5f0Q=="
+  },
+  {
+    "paquete": "mammoth",
+    "version": "1.13.0",
+    "licenciaDeclarada": "BSD-2-Clause",
+    "licenciaEnPaquete": "package/LICENSE",
+    "repositorio": "https://github.com/mwilliamson/mammoth.js.git",
+    "url": "https://registry.npmjs.org/mammoth/-/mammoth-1.13.0.tgz",
+    "archivo": "recursos/paquetes/mammoth-1.13.0.tgz",
+    "bytes": 438003,
+    "sha256": "fe778792e43b06dbbff93d20e22951fe1bc55a05eb04ec823961e8639c62260b",
+    "integridadPublicada": "sha512-2cawcYFcP7ISfXbBcL9lmVgTNWo88v/52ND1gnywHtVT/pX0//puPnf0iMPV9ZgmuvNOE+zkIhDgZ9M2c2dDDg==",
+    "integridadLocal": "sha512-2cawcYFcP7ISfXbBcL9lmVgTNWo88v/52ND1gnywHtVT/pX0//puPnf0iMPV9ZgmuvNOE+zkIhDgZ9M2c2dDDg=="
+  },
+  {
+    "paquete": "pdf-lib",
+    "version": "1.17.1",
+    "licenciaDeclarada": "MIT",
+    "licenciaEnPaquete": "package/LICENSE.md",
+    "repositorio": "https://github.com/Hopding/pdf-lib",
+    "url": "https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz",
+    "archivo": "recursos/paquetes/pdf-lib-1.17.1.tgz",
+    "bytes": 4226739,
+    "sha256": "a7cc1eaf12e41e612a7be581162a63b18118aefc01e90f6a1f35347b1f324a1c",
+    "integridadPublicada": "sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw==",
+    "integridadLocal": "sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw=="
+  }
+]

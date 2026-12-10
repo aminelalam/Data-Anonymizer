@@ -1,0 +1,180 @@
+{
+  "split": "test",
+  "digest": "cd0f0f15f84a8739654c7cf30c6be8ce27b051ef73974d39d792a0cb8c846379",
+  "browser": "158.0.4370.33",
+  "worker": "worker-Bg6ci0lz.js",
+  "documents": 127,
+  "exported": 103,
+  "blocked": 24,
+  "blockedByFinalScan": 24,
+  "findings": 2282,
+  "withFindings": 127,
+  "exposedAmongExported": 103,
+  "directExposedAmongExported": 103,
+  "exportedWithAllAnnotatedDirectCovered": 0,
+  "exportedWithDirectBeyondTitle": 103,
+  "blockedWithResidualDirect": 24,
+  "proposalsOutsideRequired": 36,
+  "characters": 647638,
+  "charactersSuppressed": 30789,
+  "categories": {
+    "CODE": {
+      "total": 351,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 351,
+      "onlyTitleVisible": 0
+    },
+    "PERSON": {
+      "total": 1121,
+      "covered": 7,
+      "partial": 398,
+      "untouched": 716,
+      "onlyTitleVisible": 390
+    },
+    "DATETIME": {
+      "total": 2728,
+      "covered": 1823,
+      "partial": 79,
+      "untouched": 826,
+      "onlyTitleVisible": 0
+    },
+    "ORG": {
+      "total": 1065,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 1065,
+      "onlyTitleVisible": 0
+    },
+    "LOC": {
+      "total": 494,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 494,
+      "onlyTitleVisible": 0
+    },
+    "DEM": {
+      "total": 474,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 474,
+      "onlyTitleVisible": 0
+    },
+    "MISC": {
+      "total": 411,
+      "covered": 0,
+      "partial": 3,
+      "untouched": 408,
+      "onlyTitleVisible": 0
+    },
+    "QUANTITY": {
+      "total": 287,
+      "covered": 1,
+      "partial": 7,
+      "untouched": 279,
+      "onlyTitleVisible": 0
+    }
+  },
+  "identifierTypes": {
+    "DIRECT": {
+      "total": 407,
+      "covered": 3,
+      "partial": 224,
+      "untouched": 180,
+      "onlyTitleVisible": 219
+    },
+    "QUASI": {
+      "total": 6524,
+      "covered": 1828,
+      "partial": 263,
+      "untouched": 4433,
+      "onlyTitleVisible": 171
+    }
+  },
+  "typeByIdentifier": {
+    "DIRECT/CODE": {
+      "total": 145,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 145,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/PERSON": {
+      "total": 251,
+      "covered": 0,
+      "partial": 224,
+      "untouched": 27,
+      "onlyTitleVisible": 219
+    },
+    "QUASI/PERSON": {
+      "total": 870,
+      "covered": 7,
+      "partial": 174,
+      "untouched": 689,
+      "onlyTitleVisible": 171
+    },
+    "QUASI/DATETIME": {
+      "total": 2723,
+      "covered": 1820,
+      "partial": 79,
+      "untouched": 824,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/ORG": {
+      "total": 1059,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 1059,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/LOC": {
+      "total": 494,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 494,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/DEM": {
+      "total": 474,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 474,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/MISC": {
+      "total": 411,
+      "covered": 0,
+      "partial": 3,
+      "untouched": 408,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/CODE": {
+      "total": 206,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 206,
+      "onlyTitleVisible": 0
+    },
+    "QUASI/QUANTITY": {
+      "total": 287,
+      "covered": 1,
+      "partial": 7,
+      "untouched": 279,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/DATETIME": {
+      "total": 5,
+      "covered": 3,
+      "partial": 0,
+      "untouched": 2,
+      "onlyTitleVisible": 0
+    },
+    "DIRECT/ORG": {
+      "total": 6,
+      "covered": 0,
+      "partial": 0,
+      "untouched": 6,
+      "onlyTitleVisible": 0
+    }
+  }
+}

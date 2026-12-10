@@ -1,0 +1,14 @@
+{
+  "pliego": {
+    "token_recall": 0.09104921281514917,
+    "mention_recall": 0.00037841161723664915,
+    "direct_entity_recall": 0.0,
+    "quasi_entity_recall": 6.138358602909582e-05,
+    "token_precision": 0.925,
+    "mention_precision": 0.9230769230769231
+  },
+  "sin_ocultar": {
+    "token_recall": 0.09037028881793828,
+    "mention_recall": 0.00037841161723664915
+  }
+}

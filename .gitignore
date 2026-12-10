@@ -1,0 +1,10 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+public/ner/
+public/ocr/
+public/ort/
+
+__pycache__/
+.venv-eval/

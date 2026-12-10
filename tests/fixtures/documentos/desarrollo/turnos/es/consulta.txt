@@ -1,0 +1,24 @@
+Nira Turnos 01 | turnos.01@example.invalid | Taller Ficticio Turnos 2 | ajuste pendiente.
+Taller Ficticio Turnos 3	contacto: turnos.02@example.invalid	por Nira Turnos 02.
+Revisión de Taller Ficticio Turnos 1 por Nira Turnos 03. contacto: turnos.03@example.invalid.
+Nira Turnos 04 | turnos.04@example.invalid | Taller Ficticio Turnos 2 | ajuste pendiente.
+Taller Ficticio Turnos 3	contacto: turnos.05@example.invalid	por Nira Turnos 05.
+Revisión de Taller Ficticio Turnos 1 por Nira Turnos 06. contacto: turnos.06@example.invalid.
+Nira Turnos 07 | turnos.07@example.invalid | Taller Ficticio Turnos 2 | ajuste pendiente.
+Taller Ficticio Turnos 3	contacto: turnos.08@example.invalid	por Nira Turnos 08.
+Revisión de Taller Ficticio Turnos 1 por Nira Turnos 09. contacto: turnos.09@example.invalid.
+Nira Turnos 10 | turnos.10@example.invalid | Taller Ficticio Turnos 2 | ajuste pendiente.
+Taller Ficticio Turnos 3	contacto: turnos.11@example.invalid	por Nira Turnos 11.
+Revisión de Taller Ficticio Turnos 1 por Nira Turnos 12. contacto: turnos.12@example.invalid.
+Nira Turnos 13 | turnos.13@example.invalid | Taller Ficticio Turnos 2 | ajuste pendiente.
+Taller Ficticio Turnos 3	contacto: turnos.14@example.invalid	por Nira Turnos 14.
+Revisión de Taller Ficticio Turnos 1 por Nira Turnos 15. contacto: turnos.15@example.invalid.
+Nira Turnos 16 | turnos.16@example.invalid | Taller Ficticio Turnos 2 | ajuste pendiente.
+Taller Ficticio Turnos 3	contacto: turnos.17@example.invalid	por Nira Turnos 17.
+Revisión de Taller Ficticio Turnos 1 por Nira Turnos 18. contacto: turnos.18@example.invalid.
+Nira Turnos 19 | turnos.19@example.invalid | Taller Ficticio Turnos 2 | ajuste pendiente.
+Taller Ficticio Turnos 3	contacto: turnos.20@example.invalid	por Nira Turnos 20.
+Revisión de Taller Ficticio Turnos 1 por Nira Turnos 21. contacto: turnos.21@example.invalid.
+Nira Turnos 22 | turnos.22@example.invalid | Taller Ficticio Turnos 2 | ajuste pendiente.
+Taller Ficticio Turnos 3	contacto: turnos.23@example.invalid	por Nira Turnos 23.
+Revisión de Taller Ficticio Turnos 1 por Nira Turnos 24. contacto: turnos.24@example.invalid.

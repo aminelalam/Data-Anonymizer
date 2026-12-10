@@ -1,0 +1,176 @@
+{
+  "cases": [
+    {
+      "id": "01-rrhh-nominas",
+      "file": "01-rrhh-nominas.xlsx",
+      "mustHide": [
+        "Ana Ruiz Vega",
+        "Pedro Soto Gil",
+        "12345678Z",
+        "ES91 2100",
+        "AUTOR_CONFIDENCIAL",
+        "COMENTARIO_SECRETO"
+      ],
+      "mustPreserveFormulas": [
+        "SUM(D2:D3)",
+        "'Nóminas 2026'!D4"
+      ]
+    },
+    {
+      "id": "02-legal-contrato",
+      "file": "02-legal-contrato.docx",
+      "mustDetect": [
+        "Consultora Ibérica SLU",
+        "B-85432109",
+        "Mercadona S.A.",
+        "A46103834",
+        "María García Fernández",
+        "12345678Z",
+        "Javier López Martín",
+        "612.345.678",
+        "es91 2100 0418 4502 0005 1332"
+      ],
+      "mustHide": [
+        "Consultora Ibérica SLU",
+        "Mercadona S.A.",
+        "María García Fernández",
+        "12345678Z",
+        "AUTOR_INTERNO_PRIVADO"
+      ]
+    },
+    {
+      "id": "03-finanzas-factura",
+      "file": "03-finanzas-factura.pdf",
+      "mustDetect": [
+        "Mercadona S.A.",
+        "A46103834",
+        "Carlos Mendoza López",
+        "12345678Z",
+        "ES91 2100 0418 4502 0005 1332",
+        "facturacion@example.invalid"
+      ],
+      "mustHide": [
+        "Mercadona S.A.",
+        "A46103834",
+        "Carlos Mendoza López",
+        "12345678Z",
+        "AUTOR_FACTURA_CONFIDENCIAL"
+      ]
+    },
+    {
+      "id": "04-escaneado-ocr",
+      "files": [
+        "04-escaneado-factura.pdf",
+        "04-ticket-imagen.png"
+      ],
+      "requiresBrowserOcr": true,
+      "mustDetect": [
+        "A46103834",
+        "auditoria@example.invalid",
+        "12345678Z"
+      ]
+    },
+    {
+      "id": "05-devops-config",
+      "file": "05-devops-config.json",
+      "mustDetect": [
+        "Sup3rS3cretP@ss",
+        "10.24.18.92",
+        "MiPasswordJson99!",
+        "clave_api_secreta_2026",
+        "cliente_secreto_prod_88",
+        "devops@example.invalid"
+      ]
+    },
+    {
+      "id": "06-it-logs",
+      "file": "06-it-logs.txt",
+      "mustDetect": [
+        "10.24.18.92",
+        "sk_test_51Nx92837465192837465192837",
+        "AIzaSyDaGmWKa4JsXZ-HjGw7ISLn_3namBGqeQe"
+      ],
+      "mustNotDetect": [
+        "987654321"
+      ]
+    },
+    {
+      "id": "07-crm-clientes",
+      "file": "07-crm-clientes.csv",
+      "mustHide": [
+        "Mercadona S.A.",
+        "Ana Ruiz Vega",
+        "A46103834",
+        "pedro@example.invalid"
+      ]
+    },
+    {
+      "id": "08-soporte-correo",
+      "file": "08-soporte-correo.eml",
+      "mustDetect": [
+        "Mercadona S.A.",
+        "A46103834",
+        "Javier López Martín",
+        "12345678Z"
+      ]
+    },
+    {
+      "id": "09-salud-informe",
+      "files": [
+        "09-salud-informe.docx",
+        "09-salud-informe.pdf"
+      ],
+      "mustDetect": [
+        "Lucía Navarro Ruiz",
+        "12345678Z",
+        "28 12345678 40"
+      ]
+    },
+    {
+      "id": "10-consultoria-conciliacion",
+      "file": "10-consultoria-conciliacion.xlsx",
+      "mustPreserveNumbers": true
+    },
+    {
+      "id": "11-expediente-multidoc",
+      "files": [
+        "11-expediente-multidoc/contrato.docx",
+        "11-expediente-multidoc/facturas.xlsx",
+        "11-expediente-multidoc/anexo.pdf"
+      ],
+      "sharedEntities": [
+        "Mercadona S.A.",
+        "Carlos Mendoza López"
+      ]
+    },
+    {
+      "id": "12-notas-reunion",
+      "file": "12-notas-reunion.md",
+      "mustDetect": [
+        "María García Fernández",
+        "Banco Sabadell",
+        "Carlos Mendoza López",
+        "es91 2100 0418 4502 0005 1332"
+      ]
+    },
+    {
+      "id": "13-libro-disperso-oculto",
+      "file": "13-libro-disperso-oculto.xlsx",
+      "mustHide": [
+        "DATO_MUY_OCULTO",
+        "FILA_OCULTA_PRIVADA"
+      ]
+    },
+    {
+      "id": "14-adversarial-trampas",
+      "files": [
+        "14-adversarial-trampas.txt",
+        "14-adversarial.xlsx"
+      ]
+    },
+    {
+      "id": "15-ia-modificados",
+      "roundTripRound": true
+    }
+  ]
+}

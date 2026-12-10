@@ -1,0 +1,24 @@
+Nira Turnos 01 | turnos.01@example.invalid | Taller Ficticio Turnos 2 | pending adjustment.
+Taller Ficticio Turnos 3	contact: turnos.02@example.invalid	by Nira Turnos 02.
+Review of Taller Ficticio Turnos 1 by Nira Turnos 03. contact: turnos.03@example.invalid.
+Nira Turnos 04 | turnos.04@example.invalid | Taller Ficticio Turnos 2 | pending adjustment.
+Taller Ficticio Turnos 3	contact: turnos.05@example.invalid	by Nira Turnos 05.
+Review of Taller Ficticio Turnos 1 by Nira Turnos 06. contact: turnos.06@example.invalid.
+Nira Turnos 07 | turnos.07@example.invalid | Taller Ficticio Turnos 2 | pending adjustment.
+Taller Ficticio Turnos 3	contact: turnos.08@example.invalid	by Nira Turnos 08.
+Review of Taller Ficticio Turnos 1 by Nira Turnos 09. contact: turnos.09@example.invalid.
+Nira Turnos 10 | turnos.10@example.invalid | Taller Ficticio Turnos 2 | pending adjustment.
+Taller Ficticio Turnos 3	contact: turnos.11@example.invalid	by Nira Turnos 11.
+Review of Taller Ficticio Turnos 1 by Nira Turnos 12. contact: turnos.12@example.invalid.
+Nira Turnos 13 | turnos.13@example.invalid | Taller Ficticio Turnos 2 | pending adjustment.
+Taller Ficticio Turnos 3	contact: turnos.14@example.invalid	by Nira Turnos 14.
+Review of Taller Ficticio Turnos 1 by Nira Turnos 15. contact: turnos.15@example.invalid.
+Nira Turnos 16 | turnos.16@example.invalid | Taller Ficticio Turnos 2 | pending adjustment.
+Taller Ficticio Turnos 3	contact: turnos.17@example.invalid	by Nira Turnos 17.
+Review of Taller Ficticio Turnos 1 by Nira Turnos 18. contact: turnos.18@example.invalid.
+Nira Turnos 19 | turnos.19@example.invalid | Taller Ficticio Turnos 2 | pending adjustment.
+Taller Ficticio Turnos 3	contact: turnos.20@example.invalid	by Nira Turnos 20.
+Review of Taller Ficticio Turnos 1 by Nira Turnos 21. contact: turnos.21@example.invalid.
+Nira Turnos 22 | turnos.22@example.invalid | Taller Ficticio Turnos 2 | pending adjustment.
+Taller Ficticio Turnos 3	contact: turnos.23@example.invalid	by Nira Turnos 23.
+Review of Taller Ficticio Turnos 1 by Nira Turnos 24. contact: turnos.24@example.invalid.

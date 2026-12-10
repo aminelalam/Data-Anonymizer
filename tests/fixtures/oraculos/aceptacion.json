@@ -1,0 +1,21 @@
+{
+  "libro.xlsx": {
+    "hojas": ["Posición inicial", "Posición revisada", "Notas", "Archivo"],
+    "visibilidad": ["visible", "visible", "hidden", "veryHidden"],
+    "mismaPersona": ["Posición inicial!A2", "Posición revisada!B3", "Posición revisada!B4", "Notas!C7"],
+    "seleccion": "Posición revisada!B2:D4",
+    "resultadoTrasConfirmar": "[[\"Responsable\",\"Posición\",\"Importe\"],[\"[PERSONA_1]\",\"Inicial\",\"100,00 EUR\"],[\"[PERSONA_1]\",\"Revisada\",\"120,00 EUR\"]]",
+    "prohibidosEnSeleccion": ["Nila Bruma", "fila-oculta@example.invalid", "archivo@example.invalid", "comentario@example.invalid", "Posición revisada", "libro.xlsx"],
+    "cacheCero": "H12",
+    "sinCache": "I12"
+  },
+  "unicode.txt": {
+    "intervaloPrimerNombreUtf16": [3, 8],
+    "resultadoTrasSepararYMarcar": "🧭 [PERSONA_2] / [PERSONA_3] / Mar / [CORREO_1] / [PERSONA_1] / [PERSONA_4]."
+  },
+  "secretos.txt": {"aparicionesSuprimir": 2},
+  "correo.eml": {"alternativas": ["text/plain", "text/html"], "adjuntosOmitidos": ["cuenta-privada.txt"], "dominioSinSolicitudes": "pixel.example.invalid"},
+  "mixto.pdf": {"paginas": 3, "paginasConTexto": [1, 3], "paginasConImagen": [2, 3]},
+  "informe.docx": {"tabla": [["Posición","Importe"],["Inicial","100"],["Final","120"]], "partesExtra": ["cabecera","pie","comentario","inserción","eliminación"]},
+  "volumen.xlsx": {"hojas": 1, "filasDeDatos": 5000, "columnas": 4, "celdasPobladasConCabecera": 20004}
+}

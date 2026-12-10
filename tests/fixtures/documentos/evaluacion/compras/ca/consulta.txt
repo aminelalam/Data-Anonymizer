@@ -1,0 +1,24 @@
+CONTACTE [compras.01@example.invalid] / Taller Ficticio Compras 2 (Nira Compras 01).
+(compras.02@example.invalid) Nira Compras 02 — Taller Ficticio Compras 3. ajust pendent.
+Revisió de «Taller Ficticio Compras 1». Nira Compras 03 <compras.03@example.invalid>.
+CONTACTE [compras.04@example.invalid] / Taller Ficticio Compras 2 (Nira Compras 04).
+(compras.05@example.invalid) Nira Compras 05 — Taller Ficticio Compras 3. ajust pendent.
+Revisió de «Taller Ficticio Compras 1». Nira Compras 06 <compras.06@example.invalid>.
+CONTACTE [compras.07@example.invalid] / Taller Ficticio Compras 2 (Nira Compras 07).
+(compras.08@example.invalid) Nira Compras 08 — Taller Ficticio Compras 3. ajust pendent.
+Revisió de «Taller Ficticio Compras 1». Nira Compras 09 <compras.09@example.invalid>.
+CONTACTE [compras.10@example.invalid] / Taller Ficticio Compras 2 (Nira Compras 10).
+(compras.11@example.invalid) Nira Compras 11 — Taller Ficticio Compras 3. ajust pendent.
+Revisió de «Taller Ficticio Compras 1». Nira Compras 12 <compras.12@example.invalid>.
+CONTACTE [compras.13@example.invalid] / Taller Ficticio Compras 2 (Nira Compras 13).
+(compras.14@example.invalid) Nira Compras 14 — Taller Ficticio Compras 3. ajust pendent.
+Revisió de «Taller Ficticio Compras 1». Nira Compras 15 <compras.15@example.invalid>.
+CONTACTE [compras.16@example.invalid] / Taller Ficticio Compras 2 (Nira Compras 16).
+(compras.17@example.invalid) Nira Compras 17 — Taller Ficticio Compras 3. ajust pendent.
+Revisió de «Taller Ficticio Compras 1». Nira Compras 18 <compras.18@example.invalid>.
+CONTACTE [compras.19@example.invalid] / Taller Ficticio Compras 2 (Nira Compras 19).
+(compras.20@example.invalid) Nira Compras 20 — Taller Ficticio Compras 3. ajust pendent.
+Revisió de «Taller Ficticio Compras 1». Nira Compras 21 <compras.21@example.invalid>.
+CONTACTE [compras.22@example.invalid] / Taller Ficticio Compras 2 (Nira Compras 22).
+(compras.23@example.invalid) Nira Compras 23 — Taller Ficticio Compras 3. ajust pendent.
+Revisió de «Taller Ficticio Compras 1». Nira Compras 24 <compras.24@example.invalid>.

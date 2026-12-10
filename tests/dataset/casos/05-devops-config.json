@@ -1,0 +1,14 @@
+{
+  "service": "billing-api",
+  "database": {
+    "url": "postgresql://admin:Sup3rS3cretP@ss@db.empresa.internal:5432/prod",
+    "hostIp": "10.24.18.92"
+  },
+  "auth": {
+    "password": "MiPasswordJson99!",
+    "apiKey": "clave_api_secreta_2026",
+    "clientSecret": "cliente_secreto_prod_88",
+    "jwt": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
+  },
+  "ownerEmail": "devops@example.invalid"
+}

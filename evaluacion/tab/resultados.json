@@ -1,0 +1,55 @@
+{
+  "browser": "158.0.4370.33",
+  "worker": "worker-ByH0bjGf.js",
+  "documents": 127,
+  "exported": 127,
+  "blocked": 0,
+  "findings": 4,
+  "withFindings": 4,
+  "exposedAmongExported": 127,
+  "directExposedAmongExported": 127,
+  "categories": {
+    "CODE": {
+      "total": 351,
+      "covered": 0
+    },
+    "PERSON": {
+      "total": 1121,
+      "covered": 0
+    },
+    "DATETIME": {
+      "total": 2728,
+      "covered": 0
+    },
+    "ORG": {
+      "total": 1065,
+      "covered": 0
+    },
+    "LOC": {
+      "total": 494,
+      "covered": 0
+    },
+    "DEM": {
+      "total": 474,
+      "covered": 0
+    },
+    "MISC": {
+      "total": 411,
+      "covered": 0
+    },
+    "QUANTITY": {
+      "total": 287,
+      "covered": 0
+    }
+  },
+  "identifierTypes": {
+    "DIRECT": {
+      "total": 407,
+      "covered": 0
+    },
+    "QUASI": {
+      "total": 6524,
+      "covered": 0
+    }
+  }
+}

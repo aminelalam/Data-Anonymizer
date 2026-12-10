@@ -1,0 +1,118 @@
+From: Auditora Sintetica <remitente@example.invalid>
+To: revisor@example.invalid
+Cc: archivo@example.invalid
+Subject: reservas (en)
+Message-ID: <cabecera-tecnica@example.invalid>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="ofuscador-partes-0002"
+
+--ofuscador-partes-0002
+Content-Type: multipart/alternative; boundary="ofuscador-alternativas-0001"
+
+--ofuscador-alternativas-0001
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+CONTACT [reservas.01@example.invalid] / Taller Ficticio Reservas 2 (Nira Rese=
+rvas 01).
+(reservas.02@example.invalid) Nira Reservas 02 =E2=80=94 Taller Ficticio Rese=
+rvas 3. pending adjustment.
+Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 03 <reservas.=
+03@example.invalid>.
+CONTACT [reservas.04@example.invalid] / Taller Ficticio Reservas 2 (Nira Rese=
+rvas 04).
+(reservas.05@example.invalid) Nira Reservas 05 =E2=80=94 Taller Ficticio Rese=
+rvas 3. pending adjustment.
+Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 06 <reservas.=
+06@example.invalid>.
+CONTACT [reservas.07@example.invalid] / Taller Ficticio Reservas 2 (Nira Rese=
+rvas 07).
+(reservas.08@example.invalid) Nira Reservas 08 =E2=80=94 Taller Ficticio Rese=
+rvas 3. pending adjustment.
+Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 09 <reservas.=
+09@example.invalid>.
+CONTACT [reservas.10@example.invalid] / Taller Ficticio Reservas 2 (Nira Rese=
+rvas 10).
+(reservas.11@example.invalid) Nira Reservas 11 =E2=80=94 Taller Ficticio Rese=
+rvas 3. pending adjustment.
+Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 12 <reservas.=
+12@example.invalid>.
+CONTACT [reservas.13@example.invalid] / Taller Ficticio Reservas 2 (Nira Rese=
+rvas 13).
+(reservas.14@example.invalid) Nira Reservas 14 =E2=80=94 Taller Ficticio Rese=
+rvas 3. pending adjustment.
+Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 15 <reservas.=
+15@example.invalid>.
+CONTACT [reservas.16@example.invalid] / Taller Ficticio Reservas 2 (Nira Rese=
+rvas 16).
+(reservas.17@example.invalid) Nira Reservas 17 =E2=80=94 Taller Ficticio Rese=
+rvas 3. pending adjustment.
+Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 18 <reservas.=
+18@example.invalid>.
+CONTACT [reservas.19@example.invalid] / Taller Ficticio Reservas 2 (Nira Rese=
+rvas 19).
+(reservas.20@example.invalid) Nira Reservas 20 =E2=80=94 Taller Ficticio Rese=
+rvas 3. pending adjustment.
+Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 21 <reservas.=
+21@example.invalid>.
+CONTACT [reservas.22@example.invalid] / Taller Ficticio Reservas 2 (Nira Rese=
+rvas 22).
+(reservas.23@example.invalid) Nira Reservas 23 =E2=80=94 Taller Ficticio Rese=
+rvas 3. pending adjustment.
+Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 24 <reservas.=
+24@example.invalid>.
+--=20
+Firma sint=C3=A9tica
+> Historial de muestra
+
+--ofuscador-alternativas-0001
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>CONTACT [reservas.01@example.invalid] / Taller Ficticio Reservas 2 (Nira R=
+eservas 01).</p><p>(reservas.02@example.invalid) Nira Reservas 02 =E2=80=94 T=
+aller Ficticio Reservas 3. pending adjustment.</p><p>Review of =C2=ABTaller F=
+icticio Reservas 1=C2=BB. Nira Reservas 03 &lt;reservas.03@example.invalid&gt=
+;.</p><p>CONTACT [reservas.04@example.invalid] / Taller Ficticio Reservas 2 (=
+Nira Reservas 04).</p><p>(reservas.05@example.invalid) Nira Reservas 05 =E2=
+=80=94 Taller Ficticio Reservas 3. pending adjustment.</p><p>Review of =C2=AB=
+Taller Ficticio Reservas 1=C2=BB. Nira Reservas 06 &lt;reservas.06@example.in=
+valid&gt;.</p><p>CONTACT [reservas.07@example.invalid] / Taller Ficticio Rese=
+rvas 2 (Nira Reservas 07).</p><p>(reservas.08@example.invalid) Nira Reservas =
+08 =E2=80=94 Taller Ficticio Reservas 3. pending adjustment.</p><p>Review of =
+=C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 09 &lt;reservas.09@exam=
+ple.invalid&gt;.</p><p>CONTACT [reservas.10@example.invalid] / Taller Fictici=
+o Reservas 2 (Nira Reservas 10).</p><p>(reservas.11@example.invalid) Nira Res=
+ervas 11 =E2=80=94 Taller Ficticio Reservas 3. pending adjustment.</p><p>Revi=
+ew of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 12 &lt;reservas.1=
+2@example.invalid&gt;.</p><p>CONTACT [reservas.13@example.invalid] / Taller F=
+icticio Reservas 2 (Nira Reservas 13).</p><p>(reservas.14@example.invalid) Ni=
+ra Reservas 14 =E2=80=94 Taller Ficticio Reservas 3. pending adjustment.</p><=
+p>Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 15 &lt;rese=
+rvas.15@example.invalid&gt;.</p><p>CONTACT [reservas.16@example.invalid] / Ta=
+ller Ficticio Reservas 2 (Nira Reservas 16).</p><p>(reservas.17@example.inval=
+id) Nira Reservas 17 =E2=80=94 Taller Ficticio Reservas 3. pending adjustment=
+.</p><p>Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 18 &l=
+t;reservas.18@example.invalid&gt;.</p><p>CONTACT [reservas.19@example.invalid=
+] / Taller Ficticio Reservas 2 (Nira Reservas 19).</p><p>(reservas.20@example=
+.invalid) Nira Reservas 20 =E2=80=94 Taller Ficticio Reservas 3. pending adju=
+stment.</p><p>Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas=
+ 21 &lt;reservas.21@example.invalid&gt;.</p><p>CONTACT [reservas.22@example.i=
+nvalid] / Taller Ficticio Reservas 2 (Nira Reservas 22).</p><p>(reservas.23@e=
+xample.invalid) Nira Reservas 23 =E2=80=94 Taller Ficticio Reservas 3. pendin=
+g adjustment.</p><p>Review of =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Re=
+servas 24 &lt;reservas.24@example.invalid&gt;.</p><img src=3D"https://pixel.e=
+xample.invalid/imagen"><blockquote>Historial de muestra</blockquote>
+
+--ofuscador-alternativas-0001--
+
+--ofuscador-partes-0002
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="cuenta-privada.txt"
+MIME-Version: 1.0
+
+QURKVU5UTy1PTUlUSURP
+
+--ofuscador-partes-0002--

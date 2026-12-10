@@ -1,0 +1,1 @@
+[["Cliente","Posición","Importe EUR","Observación"],["[CLIENTE_1]","Facturado","1200","Incluye ajuste de 200"],["[CLIENTE_1]","Registrado","1000","Ajuste pendiente de registrar"]]

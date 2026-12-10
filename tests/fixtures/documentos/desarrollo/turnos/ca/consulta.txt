@@ -1,0 +1,24 @@
+Nira Turnos 01 | turnos.01@example.invalid | Taller Ficticio Turnos 2 | ajust pendent.
+Taller Ficticio Turnos 3	contacte: turnos.02@example.invalid	per Nira Turnos 02.
+Revisió de Taller Ficticio Turnos 1 per Nira Turnos 03. contacte: turnos.03@example.invalid.
+Nira Turnos 04 | turnos.04@example.invalid | Taller Ficticio Turnos 2 | ajust pendent.
+Taller Ficticio Turnos 3	contacte: turnos.05@example.invalid	per Nira Turnos 05.
+Revisió de Taller Ficticio Turnos 1 per Nira Turnos 06. contacte: turnos.06@example.invalid.
+Nira Turnos 07 | turnos.07@example.invalid | Taller Ficticio Turnos 2 | ajust pendent.
+Taller Ficticio Turnos 3	contacte: turnos.08@example.invalid	per Nira Turnos 08.
+Revisió de Taller Ficticio Turnos 1 per Nira Turnos 09. contacte: turnos.09@example.invalid.
+Nira Turnos 10 | turnos.10@example.invalid | Taller Ficticio Turnos 2 | ajust pendent.
+Taller Ficticio Turnos 3	contacte: turnos.11@example.invalid	per Nira Turnos 11.
+Revisió de Taller Ficticio Turnos 1 per Nira Turnos 12. contacte: turnos.12@example.invalid.
+Nira Turnos 13 | turnos.13@example.invalid | Taller Ficticio Turnos 2 | ajust pendent.
+Taller Ficticio Turnos 3	contacte: turnos.14@example.invalid	per Nira Turnos 14.
+Revisió de Taller Ficticio Turnos 1 per Nira Turnos 15. contacte: turnos.15@example.invalid.
+Nira Turnos 16 | turnos.16@example.invalid | Taller Ficticio Turnos 2 | ajust pendent.
+Taller Ficticio Turnos 3	contacte: turnos.17@example.invalid	per Nira Turnos 17.
+Revisió de Taller Ficticio Turnos 1 per Nira Turnos 18. contacte: turnos.18@example.invalid.
+Nira Turnos 19 | turnos.19@example.invalid | Taller Ficticio Turnos 2 | ajust pendent.
+Taller Ficticio Turnos 3	contacte: turnos.20@example.invalid	per Nira Turnos 20.
+Revisió de Taller Ficticio Turnos 1 per Nira Turnos 21. contacte: turnos.21@example.invalid.
+Nira Turnos 22 | turnos.22@example.invalid | Taller Ficticio Turnos 2 | ajust pendent.
+Taller Ficticio Turnos 3	contacte: turnos.23@example.invalid	per Nira Turnos 23.
+Revisió de Taller Ficticio Turnos 1 per Nira Turnos 24. contacte: turnos.24@example.invalid.

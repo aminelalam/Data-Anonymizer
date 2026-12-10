@@ -1,0 +1,118 @@
+From: Auditora Sintetica <remitente@example.invalid>
+To: revisor@example.invalid
+Cc: archivo@example.invalid
+Subject: compras (es)
+Message-ID: <cabecera-tecnica@example.invalid>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="ofuscador-partes-0002"
+
+--ofuscador-partes-0002
+Content-Type: multipart/alternative; boundary="ofuscador-alternativas-0001"
+
+--ofuscador-alternativas-0001
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+CONTACTO [compras.01@example.invalid] / Taller Ficticio Compras 2 (Nira Compr=
+as 01).
+(compras.02@example.invalid) Nira Compras 02 =E2=80=94 Taller Ficticio Compra=
+s 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 03 <comp=
+ras.03@example.invalid>.
+CONTACTO [compras.04@example.invalid] / Taller Ficticio Compras 2 (Nira Compr=
+as 04).
+(compras.05@example.invalid) Nira Compras 05 =E2=80=94 Taller Ficticio Compra=
+s 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 06 <comp=
+ras.06@example.invalid>.
+CONTACTO [compras.07@example.invalid] / Taller Ficticio Compras 2 (Nira Compr=
+as 07).
+(compras.08@example.invalid) Nira Compras 08 =E2=80=94 Taller Ficticio Compra=
+s 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 09 <comp=
+ras.09@example.invalid>.
+CONTACTO [compras.10@example.invalid] / Taller Ficticio Compras 2 (Nira Compr=
+as 10).
+(compras.11@example.invalid) Nira Compras 11 =E2=80=94 Taller Ficticio Compra=
+s 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 12 <comp=
+ras.12@example.invalid>.
+CONTACTO [compras.13@example.invalid] / Taller Ficticio Compras 2 (Nira Compr=
+as 13).
+(compras.14@example.invalid) Nira Compras 14 =E2=80=94 Taller Ficticio Compra=
+s 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 15 <comp=
+ras.15@example.invalid>.
+CONTACTO [compras.16@example.invalid] / Taller Ficticio Compras 2 (Nira Compr=
+as 16).
+(compras.17@example.invalid) Nira Compras 17 =E2=80=94 Taller Ficticio Compra=
+s 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 18 <comp=
+ras.18@example.invalid>.
+CONTACTO [compras.19@example.invalid] / Taller Ficticio Compras 2 (Nira Compr=
+as 19).
+(compras.20@example.invalid) Nira Compras 20 =E2=80=94 Taller Ficticio Compra=
+s 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 21 <comp=
+ras.21@example.invalid>.
+CONTACTO [compras.22@example.invalid] / Taller Ficticio Compras 2 (Nira Compr=
+as 22).
+(compras.23@example.invalid) Nira Compras 23 =E2=80=94 Taller Ficticio Compra=
+s 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 24 <comp=
+ras.24@example.invalid>.
+--=20
+Firma sint=C3=A9tica
+> Historial de muestra
+
+--ofuscador-alternativas-0001
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>CONTACTO [compras.01@example.invalid] / Taller Ficticio Compras 2 (Nira Co=
+mpras 01).</p><p>(compras.02@example.invalid) Nira Compras 02 =E2=80=94 Talle=
+r Ficticio Compras 3. ajuste pendiente.</p><p>Revisi=C3=B3n de =C2=ABTaller F=
+icticio Compras 1=C2=BB. Nira Compras 03 &lt;compras.03@example.invalid&gt;.<=
+/p><p>CONTACTO [compras.04@example.invalid] / Taller Ficticio Compras 2 (Nira=
+ Compras 04).</p><p>(compras.05@example.invalid) Nira Compras 05 =E2=80=94 Ta=
+ller Ficticio Compras 3. ajuste pendiente.</p><p>Revisi=C3=B3n de =C2=ABTalle=
+r Ficticio Compras 1=C2=BB. Nira Compras 06 &lt;compras.06@example.invalid&gt=
+;.</p><p>CONTACTO [compras.07@example.invalid] / Taller Ficticio Compras 2 (N=
+ira Compras 07).</p><p>(compras.08@example.invalid) Nira Compras 08 =E2=80=94=
+ Taller Ficticio Compras 3. ajuste pendiente.</p><p>Revisi=C3=B3n de =C2=ABTa=
+ller Ficticio Compras 1=C2=BB. Nira Compras 09 &lt;compras.09@example.invalid=
+&gt;.</p><p>CONTACTO [compras.10@example.invalid] / Taller Ficticio Compras 2=
+ (Nira Compras 10).</p><p>(compras.11@example.invalid) Nira Compras 11 =E2=80=
+=94 Taller Ficticio Compras 3. ajuste pendiente.</p><p>Revisi=C3=B3n de =C2=
+=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 12 &lt;compras.12@example.in=
+valid&gt;.</p><p>CONTACTO [compras.13@example.invalid] / Taller Ficticio Comp=
+ras 2 (Nira Compras 13).</p><p>(compras.14@example.invalid) Nira Compras 14 =
+=E2=80=94 Taller Ficticio Compras 3. ajuste pendiente.</p><p>Revisi=C3=B3n de=
+ =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 15 &lt;compras.15@exampl=
+e.invalid&gt;.</p><p>CONTACTO [compras.16@example.invalid] / Taller Ficticio =
+Compras 2 (Nira Compras 16).</p><p>(compras.17@example.invalid) Nira Compras =
+17 =E2=80=94 Taller Ficticio Compras 3. ajuste pendiente.</p><p>Revisi=C3=B3n=
+ de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 18 &lt;compras.18@exa=
+mple.invalid&gt;.</p><p>CONTACTO [compras.19@example.invalid] / Taller Fictic=
+io Compras 2 (Nira Compras 19).</p><p>(compras.20@example.invalid) Nira Compr=
+as 20 =E2=80=94 Taller Ficticio Compras 3. ajuste pendiente.</p><p>Revisi=C3=
+=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 21 &lt;compras.21=
+@example.invalid&gt;.</p><p>CONTACTO [compras.22@example.invalid] / Taller Fi=
+cticio Compras 2 (Nira Compras 22).</p><p>(compras.23@example.invalid) Nira C=
+ompras 23 =E2=80=94 Taller Ficticio Compras 3. ajuste pendiente.</p><p>Revisi=
+=C3=B3n de =C2=ABTaller Ficticio Compras 1=C2=BB. Nira Compras 24 &lt;compras=
+.24@example.invalid&gt;.</p><img src=3D"https://pixel.example.invalid/imagen"=
+><blockquote>Historial de muestra</blockquote>
+
+--ofuscador-alternativas-0001--
+
+--ofuscador-partes-0002
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="cuenta-privada.txt"
+MIME-Version: 1.0
+
+QURKVU5UTy1PTUlUSURP
+
+--ofuscador-partes-0002--

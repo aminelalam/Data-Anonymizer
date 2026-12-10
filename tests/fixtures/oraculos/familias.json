@@ -1,0 +1,218 @@
+[
+  {
+    "family": "facturas",
+    "split": "desarrollo",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "facturas",
+    "split": "desarrollo",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "facturas",
+    "split": "desarrollo",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "expediciones",
+    "split": "desarrollo",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "expediciones",
+    "split": "desarrollo",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "expediciones",
+    "split": "desarrollo",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "licencias",
+    "split": "desarrollo",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "licencias",
+    "split": "desarrollo",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "licencias",
+    "split": "desarrollo",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "obras",
+    "split": "desarrollo",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "obras",
+    "split": "desarrollo",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "obras",
+    "split": "desarrollo",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "seguros",
+    "split": "desarrollo",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "seguros",
+    "split": "desarrollo",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "seguros",
+    "split": "desarrollo",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "turnos",
+    "split": "desarrollo",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "turnos",
+    "split": "desarrollo",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "turnos",
+    "split": "desarrollo",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "compras",
+    "split": "evaluacion",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "compras",
+    "split": "evaluacion",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "compras",
+    "split": "evaluacion",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "entregas",
+    "split": "evaluacion",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "entregas",
+    "split": "evaluacion",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "entregas",
+    "split": "evaluacion",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "alquileres",
+    "split": "evaluacion",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "alquileres",
+    "split": "evaluacion",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "alquileres",
+    "split": "evaluacion",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "reservas",
+    "split": "evaluacion",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "reservas",
+    "split": "evaluacion",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "reservas",
+    "split": "evaluacion",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "anticipos",
+    "split": "evaluacion",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "anticipos",
+    "split": "evaluacion",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "anticipos",
+    "split": "evaluacion",
+    "language": "en",
+    "records": 24
+  },
+  {
+    "family": "cierres",
+    "split": "evaluacion",
+    "language": "es",
+    "records": 24
+  },
+  {
+    "family": "cierres",
+    "split": "evaluacion",
+    "language": "ca",
+    "records": 24
+  },
+  {
+    "family": "cierres",
+    "split": "evaluacion",
+    "language": "en",
+    "records": 24
+  }
+]

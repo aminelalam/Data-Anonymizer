@@ -1,0 +1,117 @@
+From: Auditora Sintetica <remitente@example.invalid>
+To: revisor@example.invalid
+Cc: archivo@example.invalid
+Subject: facturas (en)
+Message-ID: <cabecera-tecnica@example.invalid>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="ofuscador-partes-0002"
+
+--ofuscador-partes-0002
+Content-Type: multipart/alternative; boundary="ofuscador-alternativas-0001"
+
+--ofuscador-alternativas-0001
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Taller Ficticio Facturas 2	contact: facturas.01@example.invalid	by Nira Factu=
+ras 01.
+Review of Taller Ficticio Facturas 3 by Nira Facturas 02. contact: facturas.0=
+2@example.invalid.
+Nira Facturas 03 | facturas.03@example.invalid | Taller Ficticio Facturas 1 |=
+ pending adjustment.
+Taller Ficticio Facturas 2	contact: facturas.04@example.invalid	by Nira Factu=
+ras 04.
+Review of Taller Ficticio Facturas 3 by Nira Facturas 05. contact: facturas.0=
+5@example.invalid.
+Nira Facturas 06 | facturas.06@example.invalid | Taller Ficticio Facturas 1 |=
+ pending adjustment.
+Taller Ficticio Facturas 2	contact: facturas.07@example.invalid	by Nira Factu=
+ras 07.
+Review of Taller Ficticio Facturas 3 by Nira Facturas 08. contact: facturas.0=
+8@example.invalid.
+Nira Facturas 09 | facturas.09@example.invalid | Taller Ficticio Facturas 1 |=
+ pending adjustment.
+Taller Ficticio Facturas 2	contact: facturas.10@example.invalid	by Nira Factu=
+ras 10.
+Review of Taller Ficticio Facturas 3 by Nira Facturas 11. contact: facturas.1=
+1@example.invalid.
+Nira Facturas 12 | facturas.12@example.invalid | Taller Ficticio Facturas 1 |=
+ pending adjustment.
+Taller Ficticio Facturas 2	contact: facturas.13@example.invalid	by Nira Factu=
+ras 13.
+Review of Taller Ficticio Facturas 3 by Nira Facturas 14. contact: facturas.1=
+4@example.invalid.
+Nira Facturas 15 | facturas.15@example.invalid | Taller Ficticio Facturas 1 |=
+ pending adjustment.
+Taller Ficticio Facturas 2	contact: facturas.16@example.invalid	by Nira Factu=
+ras 16.
+Review of Taller Ficticio Facturas 3 by Nira Facturas 17. contact: facturas.1=
+7@example.invalid.
+Nira Facturas 18 | facturas.18@example.invalid | Taller Ficticio Facturas 1 |=
+ pending adjustment.
+Taller Ficticio Facturas 2	contact: facturas.19@example.invalid	by Nira Factu=
+ras 19.
+Review of Taller Ficticio Facturas 3 by Nira Facturas 20. contact: facturas.2=
+0@example.invalid.
+Nira Facturas 21 | facturas.21@example.invalid | Taller Ficticio Facturas 1 |=
+ pending adjustment.
+Taller Ficticio Facturas 2	contact: facturas.22@example.invalid	by Nira Factu=
+ras 22.
+Review of Taller Ficticio Facturas 3 by Nira Facturas 23. contact: facturas.2=
+3@example.invalid.
+Nira Facturas 24 | facturas.24@example.invalid | Taller Ficticio Facturas 1 |=
+ pending adjustment.
+--=20
+Firma sint=C3=A9tica
+> Historial de muestra
+
+--ofuscador-alternativas-0001
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Taller Ficticio Facturas 2	contact: facturas.01@example.invalid	by Nira Fa=
+cturas 01.</p><p>Review of Taller Ficticio Facturas 3 by Nira Facturas 02. co=
+ntact: facturas.02@example.invalid.</p><p>Nira Facturas 03 | facturas.03@exam=
+ple.invalid | Taller Ficticio Facturas 1 | pending adjustment.</p><p>Taller F=
+icticio Facturas 2	contact: facturas.04@example.invalid	by Nira Facturas 04.<=
+/p><p>Review of Taller Ficticio Facturas 3 by Nira Facturas 05. contact: fact=
+uras.05@example.invalid.</p><p>Nira Facturas 06 | facturas.06@example.invalid=
+ | Taller Ficticio Facturas 1 | pending adjustment.</p><p>Taller Ficticio Fac=
+turas 2	contact: facturas.07@example.invalid	by Nira Facturas 07.</p><p>Revie=
+w of Taller Ficticio Facturas 3 by Nira Facturas 08. contact: facturas.08@exa=
+mple.invalid.</p><p>Nira Facturas 09 | facturas.09@example.invalid | Taller F=
+icticio Facturas 1 | pending adjustment.</p><p>Taller Ficticio Facturas 2	con=
+tact: facturas.10@example.invalid	by Nira Facturas 10.</p><p>Review of Taller=
+ Ficticio Facturas 3 by Nira Facturas 11. contact: facturas.11@example.invali=
+d.</p><p>Nira Facturas 12 | facturas.12@example.invalid | Taller Ficticio Fac=
+turas 1 | pending adjustment.</p><p>Taller Ficticio Facturas 2	contact: factu=
+ras.13@example.invalid	by Nira Facturas 13.</p><p>Review of Taller Ficticio F=
+acturas 3 by Nira Facturas 14. contact: facturas.14@example.invalid.</p><p>Ni=
+ra Facturas 15 | facturas.15@example.invalid | Taller Ficticio Facturas 1 | p=
+ending adjustment.</p><p>Taller Ficticio Facturas 2	contact: facturas.16@exam=
+ple.invalid	by Nira Facturas 16.</p><p>Review of Taller Ficticio Facturas 3 b=
+y Nira Facturas 17. contact: facturas.17@example.invalid.</p><p>Nira Facturas=
+ 18 | facturas.18@example.invalid | Taller Ficticio Facturas 1 | pending adju=
+stment.</p><p>Taller Ficticio Facturas 2	contact: facturas.19@example.invalid=
+	by Nira Facturas 19.</p><p>Review of Taller Ficticio Facturas 3 by Nira Fact=
+uras 20. contact: facturas.20@example.invalid.</p><p>Nira Facturas 21 | factu=
+ras.21@example.invalid | Taller Ficticio Facturas 1 | pending adjustment.</p>=
+<p>Taller Ficticio Facturas 2	contact: facturas.22@example.invalid	by Nira Fa=
+cturas 22.</p><p>Review of Taller Ficticio Facturas 3 by Nira Facturas 23. co=
+ntact: facturas.23@example.invalid.</p><p>Nira Facturas 24 | facturas.24@exam=
+ple.invalid | Taller Ficticio Facturas 1 | pending adjustment.</p><img src=3D=
+"https://pixel.example.invalid/imagen"><blockquote>Historial de muestra</bloc=
+kquote>
+
+--ofuscador-alternativas-0001--
+
+--ofuscador-partes-0002
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="cuenta-privada.txt"
+MIME-Version: 1.0
+
+QURKVU5UTy1PTUlUSURP
+
+--ofuscador-partes-0002--

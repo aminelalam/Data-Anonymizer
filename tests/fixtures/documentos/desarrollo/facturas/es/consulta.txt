@@ -1,0 +1,24 @@
+Taller Ficticio Facturas 2	contacto: facturas.01@example.invalid	por Nira Facturas 01.
+Revisión de Taller Ficticio Facturas 3 por Nira Facturas 02. contacto: facturas.02@example.invalid.
+Nira Facturas 03 | facturas.03@example.invalid | Taller Ficticio Facturas 1 | ajuste pendiente.
+Taller Ficticio Facturas 2	contacto: facturas.04@example.invalid	por Nira Facturas 04.
+Revisión de Taller Ficticio Facturas 3 por Nira Facturas 05. contacto: facturas.05@example.invalid.
+Nira Facturas 06 | facturas.06@example.invalid | Taller Ficticio Facturas 1 | ajuste pendiente.
+Taller Ficticio Facturas 2	contacto: facturas.07@example.invalid	por Nira Facturas 07.
+Revisión de Taller Ficticio Facturas 3 por Nira Facturas 08. contacto: facturas.08@example.invalid.
+Nira Facturas 09 | facturas.09@example.invalid | Taller Ficticio Facturas 1 | ajuste pendiente.
+Taller Ficticio Facturas 2	contacto: facturas.10@example.invalid	por Nira Facturas 10.
+Revisión de Taller Ficticio Facturas 3 por Nira Facturas 11. contacto: facturas.11@example.invalid.
+Nira Facturas 12 | facturas.12@example.invalid | Taller Ficticio Facturas 1 | ajuste pendiente.
+Taller Ficticio Facturas 2	contacto: facturas.13@example.invalid	por Nira Facturas 13.
+Revisión de Taller Ficticio Facturas 3 por Nira Facturas 14. contacto: facturas.14@example.invalid.
+Nira Facturas 15 | facturas.15@example.invalid | Taller Ficticio Facturas 1 | ajuste pendiente.
+Taller Ficticio Facturas 2	contacto: facturas.16@example.invalid	por Nira Facturas 16.
+Revisión de Taller Ficticio Facturas 3 por Nira Facturas 17. contacto: facturas.17@example.invalid.
+Nira Facturas 18 | facturas.18@example.invalid | Taller Ficticio Facturas 1 | ajuste pendiente.
+Taller Ficticio Facturas 2	contacto: facturas.19@example.invalid	por Nira Facturas 19.
+Revisión de Taller Ficticio Facturas 3 por Nira Facturas 20. contacto: facturas.20@example.invalid.
+Nira Facturas 21 | facturas.21@example.invalid | Taller Ficticio Facturas 1 | ajuste pendiente.
+Taller Ficticio Facturas 2	contacto: facturas.22@example.invalid	por Nira Facturas 22.
+Revisión de Taller Ficticio Facturas 3 por Nira Facturas 23. contacto: facturas.23@example.invalid.
+Nira Facturas 24 | facturas.24@example.invalid | Taller Ficticio Facturas 1 | ajuste pendiente.

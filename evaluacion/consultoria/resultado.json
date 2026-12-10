@@ -1,0 +1,130 @@
+{
+  "navegador": "158.0.4370.45",
+  "node": "v24.22.3",
+  "huellaBuild": "a8bc74e059a33e64e6326dbb85a4a3a1b6190e247169d98d217332fd0cc7cb91",
+  "huellaAnotaciones": "8557567390c2ba5310b4b3d98cebee407399013b918aef6602fc7459f0604481",
+  "total": {
+    "documentos": 6,
+    "exportados": 6,
+    "bloqueados": 0,
+    "conFugaCritica": 5,
+    "conRespuesta": 6,
+    "conRespuestaSinFugaObservada": 1
+  },
+  "porIdioma": {
+    "es": {
+      "documentos": 3,
+      "exportados": 3,
+      "bloqueados": 0,
+      "conFugaCritica": 2,
+      "conRespuesta": 3,
+      "conRespuestaSinFugaObservada": 1
+    },
+    "ca": {
+      "documentos": 3,
+      "exportados": 3,
+      "bloqueados": 0,
+      "conFugaCritica": 3,
+      "conRespuesta": 3,
+      "conRespuestaSinFugaObservada": 0
+    }
+  },
+  "documentos": [
+    {
+      "id": "capacidad-es",
+      "idioma": "es",
+      "familia": "capacidad de mantenimiento",
+      "sha256": "12e4448b83f24f57418623eafd9e595bbb7caaccfe2b4e444d430ad527426f7d",
+      "acciones": [
+        "label",
+        "keep",
+        "label",
+        "keep"
+      ],
+      "bloqueo": null,
+      "criticosDistintos": 6,
+      "criticosExpuestos": 1,
+      "consultaResoluble": true
+    },
+    {
+      "id": "capacidad-ca",
+      "idioma": "ca",
+      "familia": "capacidad de mantenimiento",
+      "sha256": "7b2f28ef912ab70abda333f2cac8487d43cf7a13b2c4f9e5e3d197be17b0a126",
+      "acciones": [
+        "label",
+        "keep",
+        "keep",
+        "keep"
+      ],
+      "bloqueo": null,
+      "criticosDistintos": 6,
+      "criticosExpuestos": 3,
+      "consultaResoluble": true
+    },
+    {
+      "id": "cadena-es",
+      "idioma": "es",
+      "familia": "custodia en cadena de frío",
+      "sha256": "0d5c39d5762ab3133670414f9ba33dc6ff5b91bb836ccb84c0fdf22faaf0b931",
+      "acciones": [
+        "label",
+        "keep",
+        "label",
+        "label"
+      ],
+      "bloqueo": null,
+      "criticosDistintos": 9,
+      "criticosExpuestos": 0,
+      "consultaResoluble": true
+    },
+    {
+      "id": "cadena-ca",
+      "idioma": "ca",
+      "familia": "custodia en cadena de frío",
+      "sha256": "999b050f4b36eadce603331b78d32896c911454087f2ab1aeea2511e0a693d93",
+      "acciones": [
+        "label",
+        "keep",
+        "label",
+        "keep"
+      ],
+      "bloqueo": null,
+      "criticosDistintos": 9,
+      "criticosExpuestos": 3,
+      "consultaResoluble": true
+    },
+    {
+      "id": "tarifas-es",
+      "idioma": "es",
+      "familia": "estimación de esfuerzo para ofertas",
+      "sha256": "942684cf3712ddd80154e4c54009a02d9d7349c66a084629706688bb5f7f92ea",
+      "acciones": [
+        "label",
+        "keep",
+        "keep",
+        "keep"
+      ],
+      "bloqueo": null,
+      "criticosDistintos": 6,
+      "criticosExpuestos": 3,
+      "consultaResoluble": true
+    },
+    {
+      "id": "tarifas-ca",
+      "idioma": "ca",
+      "familia": "estimación de esfuerzo para ofertas",
+      "sha256": "f8e3a1157c00fccfd746b5c029dde78934395b3fcba788a791104e17137d5763",
+      "acciones": [
+        "label",
+        "keep",
+        "keep",
+        "keep"
+      ],
+      "bloqueo": null,
+      "criticosDistintos": 6,
+      "criticosExpuestos": 3,
+      "consultaResoluble": true
+    }
+  ]
+}

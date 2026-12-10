@@ -1,0 +1,24 @@
+(entregas.01@example.invalid) Nira Entregas 01 — Taller Ficticio Entregas 2. pending adjustment.
+Review of «Taller Ficticio Entregas 3». Nira Entregas 02 <entregas.02@example.invalid>.
+CONTACT [entregas.03@example.invalid] / Taller Ficticio Entregas 1 (Nira Entregas 03).
+(entregas.04@example.invalid) Nira Entregas 04 — Taller Ficticio Entregas 2. pending adjustment.
+Review of «Taller Ficticio Entregas 3». Nira Entregas 05 <entregas.05@example.invalid>.
+CONTACT [entregas.06@example.invalid] / Taller Ficticio Entregas 1 (Nira Entregas 06).
+(entregas.07@example.invalid) Nira Entregas 07 — Taller Ficticio Entregas 2. pending adjustment.
+Review of «Taller Ficticio Entregas 3». Nira Entregas 08 <entregas.08@example.invalid>.
+CONTACT [entregas.09@example.invalid] / Taller Ficticio Entregas 1 (Nira Entregas 09).
+(entregas.10@example.invalid) Nira Entregas 10 — Taller Ficticio Entregas 2. pending adjustment.
+Review of «Taller Ficticio Entregas 3». Nira Entregas 11 <entregas.11@example.invalid>.
+CONTACT [entregas.12@example.invalid] / Taller Ficticio Entregas 1 (Nira Entregas 12).
+(entregas.13@example.invalid) Nira Entregas 13 — Taller Ficticio Entregas 2. pending adjustment.
+Review of «Taller Ficticio Entregas 3». Nira Entregas 14 <entregas.14@example.invalid>.
+CONTACT [entregas.15@example.invalid] / Taller Ficticio Entregas 1 (Nira Entregas 15).
+(entregas.16@example.invalid) Nira Entregas 16 — Taller Ficticio Entregas 2. pending adjustment.
+Review of «Taller Ficticio Entregas 3». Nira Entregas 17 <entregas.17@example.invalid>.
+CONTACT [entregas.18@example.invalid] / Taller Ficticio Entregas 1 (Nira Entregas 18).
+(entregas.19@example.invalid) Nira Entregas 19 — Taller Ficticio Entregas 2. pending adjustment.
+Review of «Taller Ficticio Entregas 3». Nira Entregas 20 <entregas.20@example.invalid>.
+CONTACT [entregas.21@example.invalid] / Taller Ficticio Entregas 1 (Nira Entregas 21).
+(entregas.22@example.invalid) Nira Entregas 22 — Taller Ficticio Entregas 2. pending adjustment.
+Review of «Taller Ficticio Entregas 3». Nira Entregas 23 <entregas.23@example.invalid>.
+CONTACT [entregas.24@example.invalid] / Taller Ficticio Entregas 1 (Nira Entregas 24).

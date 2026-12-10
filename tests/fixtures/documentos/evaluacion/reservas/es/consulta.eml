@@ -1,0 +1,119 @@
+From: Auditora Sintetica <remitente@example.invalid>
+To: revisor@example.invalid
+Cc: archivo@example.invalid
+Subject: reservas (es)
+Message-ID: <cabecera-tecnica@example.invalid>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="ofuscador-partes-0002"
+
+--ofuscador-partes-0002
+Content-Type: multipart/alternative; boundary="ofuscador-alternativas-0001"
+
+--ofuscador-alternativas-0001
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+CONTACTO [reservas.01@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 01).
+(reservas.02@example.invalid) Nira Reservas 02 =E2=80=94 Taller Ficticio Rese=
+rvas 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 03 <re=
+servas.03@example.invalid>.
+CONTACTO [reservas.04@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 04).
+(reservas.05@example.invalid) Nira Reservas 05 =E2=80=94 Taller Ficticio Rese=
+rvas 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 06 <re=
+servas.06@example.invalid>.
+CONTACTO [reservas.07@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 07).
+(reservas.08@example.invalid) Nira Reservas 08 =E2=80=94 Taller Ficticio Rese=
+rvas 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 09 <re=
+servas.09@example.invalid>.
+CONTACTO [reservas.10@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 10).
+(reservas.11@example.invalid) Nira Reservas 11 =E2=80=94 Taller Ficticio Rese=
+rvas 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 12 <re=
+servas.12@example.invalid>.
+CONTACTO [reservas.13@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 13).
+(reservas.14@example.invalid) Nira Reservas 14 =E2=80=94 Taller Ficticio Rese=
+rvas 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 15 <re=
+servas.15@example.invalid>.
+CONTACTO [reservas.16@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 16).
+(reservas.17@example.invalid) Nira Reservas 17 =E2=80=94 Taller Ficticio Rese=
+rvas 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 18 <re=
+servas.18@example.invalid>.
+CONTACTO [reservas.19@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 19).
+(reservas.20@example.invalid) Nira Reservas 20 =E2=80=94 Taller Ficticio Rese=
+rvas 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 21 <re=
+servas.21@example.invalid>.
+CONTACTO [reservas.22@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 22).
+(reservas.23@example.invalid) Nira Reservas 23 =E2=80=94 Taller Ficticio Rese=
+rvas 3. ajuste pendiente.
+Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 24 <re=
+servas.24@example.invalid>.
+--=20
+Firma sint=C3=A9tica
+> Historial de muestra
+
+--ofuscador-alternativas-0001
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>CONTACTO [reservas.01@example.invalid] / Taller Ficticio Reservas 2 (Nira =
+Reservas 01).</p><p>(reservas.02@example.invalid) Nira Reservas 02 =E2=80=94 =
+Taller Ficticio Reservas 3. ajuste pendiente.</p><p>Revisi=C3=B3n de =C2=ABTa=
+ller Ficticio Reservas 1=C2=BB. Nira Reservas 03 &lt;reservas.03@example.inva=
+lid&gt;.</p><p>CONTACTO [reservas.04@example.invalid] / Taller Ficticio Reser=
+vas 2 (Nira Reservas 04).</p><p>(reservas.05@example.invalid) Nira Reservas 0=
+5 =E2=80=94 Taller Ficticio Reservas 3. ajuste pendiente.</p><p>Revisi=C3=B3n=
+ de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 06 &lt;reservas.06@=
+example.invalid&gt;.</p><p>CONTACTO [reservas.07@example.invalid] / Taller Fi=
+cticio Reservas 2 (Nira Reservas 07).</p><p>(reservas.08@example.invalid) Nir=
+a Reservas 08 =E2=80=94 Taller Ficticio Reservas 3. ajuste pendiente.</p><p>R=
+evisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 09 &lt;=
+reservas.09@example.invalid&gt;.</p><p>CONTACTO [reservas.10@example.invalid]=
+ / Taller Ficticio Reservas 2 (Nira Reservas 10).</p><p>(reservas.11@example.=
+invalid) Nira Reservas 11 =E2=80=94 Taller Ficticio Reservas 3. ajuste pendie=
+nte.</p><p>Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Rese=
+rvas 12 &lt;reservas.12@example.invalid&gt;.</p><p>CONTACTO [reservas.13@exam=
+ple.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 13).</p><p>(reservas=
+.14@example.invalid) Nira Reservas 14 =E2=80=94 Taller Ficticio Reservas 3. a=
+juste pendiente.</p><p>Revisi=C3=B3n de =C2=ABTaller Ficticio Reservas 1=C2=
+=BB. Nira Reservas 15 &lt;reservas.15@example.invalid&gt;.</p><p>CONTACTO [re=
+servas.16@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 16).</=
+p><p>(reservas.17@example.invalid) Nira Reservas 17 =E2=80=94 Taller Ficticio=
+ Reservas 3. ajuste pendiente.</p><p>Revisi=C3=B3n de =C2=ABTaller Ficticio R=
+eservas 1=C2=BB. Nira Reservas 18 &lt;reservas.18@example.invalid&gt;.</p><p>=
+CONTACTO [reservas.19@example.invalid] / Taller Ficticio Reservas 2 (Nira Res=
+ervas 19).</p><p>(reservas.20@example.invalid) Nira Reservas 20 =E2=80=94 Tal=
+ler Ficticio Reservas 3. ajuste pendiente.</p><p>Revisi=C3=B3n de =C2=ABTalle=
+r Ficticio Reservas 1=C2=BB. Nira Reservas 21 &lt;reservas.21@example.invalid=
+&gt;.</p><p>CONTACTO [reservas.22@example.invalid] / Taller Ficticio Reservas=
+ 2 (Nira Reservas 22).</p><p>(reservas.23@example.invalid) Nira Reservas 23 =
+=E2=80=94 Taller Ficticio Reservas 3. ajuste pendiente.</p><p>Revisi=C3=B3n d=
+e =C2=ABTaller Ficticio Reservas 1=C2=BB. Nira Reservas 24 &lt;reservas.24@ex=
+ample.invalid&gt;.</p><img src=3D"https://pixel.example.invalid/imagen"><bloc=
+kquote>Historial de muestra</blockquote>
+
+--ofuscador-alternativas-0001--
+
+--ofuscador-partes-0002
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="cuenta-privada.txt"
+MIME-Version: 1.0
+
+QURKVU5UTy1PTUlUSURP
+
+--ofuscador-partes-0002--

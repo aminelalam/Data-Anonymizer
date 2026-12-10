@@ -1,0 +1,24 @@
+CONTACT [reservas.01@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 01).
+(reservas.02@example.invalid) Nira Reservas 02 — Taller Ficticio Reservas 3. pending adjustment.
+Review of «Taller Ficticio Reservas 1». Nira Reservas 03 <reservas.03@example.invalid>.
+CONTACT [reservas.04@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 04).
+(reservas.05@example.invalid) Nira Reservas 05 — Taller Ficticio Reservas 3. pending adjustment.
+Review of «Taller Ficticio Reservas 1». Nira Reservas 06 <reservas.06@example.invalid>.
+CONTACT [reservas.07@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 07).
+(reservas.08@example.invalid) Nira Reservas 08 — Taller Ficticio Reservas 3. pending adjustment.
+Review of «Taller Ficticio Reservas 1». Nira Reservas 09 <reservas.09@example.invalid>.
+CONTACT [reservas.10@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 10).
+(reservas.11@example.invalid) Nira Reservas 11 — Taller Ficticio Reservas 3. pending adjustment.
+Review of «Taller Ficticio Reservas 1». Nira Reservas 12 <reservas.12@example.invalid>.
+CONTACT [reservas.13@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 13).
+(reservas.14@example.invalid) Nira Reservas 14 — Taller Ficticio Reservas 3. pending adjustment.
+Review of «Taller Ficticio Reservas 1». Nira Reservas 15 <reservas.15@example.invalid>.
+CONTACT [reservas.16@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 16).
+(reservas.17@example.invalid) Nira Reservas 17 — Taller Ficticio Reservas 3. pending adjustment.
+Review of «Taller Ficticio Reservas 1». Nira Reservas 18 <reservas.18@example.invalid>.
+CONTACT [reservas.19@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 19).
+(reservas.20@example.invalid) Nira Reservas 20 — Taller Ficticio Reservas 3. pending adjustment.
+Review of «Taller Ficticio Reservas 1». Nira Reservas 21 <reservas.21@example.invalid>.
+CONTACT [reservas.22@example.invalid] / Taller Ficticio Reservas 2 (Nira Reservas 22).
+(reservas.23@example.invalid) Nira Reservas 23 — Taller Ficticio Reservas 3. pending adjustment.
+Review of «Taller Ficticio Reservas 1». Nira Reservas 24 <reservas.24@example.invalid>.

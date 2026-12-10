@@ -1,0 +1,155 @@
+{
+  "reglas": {
+    "documentos": 18,
+    "menciones_anotadas": 1296,
+    "documentos_con_divulgacion_parcial_o_total": 18,
+    "spans_que_fusionan_menciones": 0,
+    "categorias": {
+      "ca/CLIENTE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      },
+      "ca/CORREO": {
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "ca/PERSONA": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      },
+      "en/CLIENTE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      },
+      "en/CORREO": {
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "en/PERSONA": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      },
+      "es/CLIENTE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      },
+      "es/CORREO": {
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "es/PERSONA": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      }
+    }
+  },
+  "reglas_y_ner": {
+    "documentos": 18,
+    "menciones_anotadas": 1296,
+    "documentos_con_divulgacion_parcial_o_total": 18,
+    "spans_que_fusionan_menciones": 0,
+    "categorias": {
+      "ca/CLIENTE": {
+        "tp": 2,
+        "fp": 23,
+        "fn": 142,
+        "precision": 0.08,
+        "recall": 0.0139
+      },
+      "ca/CORREO": {
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "ca/PERSONA": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      },
+      "en/CLIENTE": {
+        "tp": 0,
+        "fp": 23,
+        "fn": 144,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "en/CORREO": {
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "en/PERSONA": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      },
+      "es/CLIENTE": {
+        "tp": 0,
+        "fp": 25,
+        "fn": 144,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "es/CORREO": {
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "es/PERSONA": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 144,
+        "precision": null,
+        "recall": 0.0
+      }
+    }
+  },
+  "revision": "263e82c06569c8c2ac46238a7ae5107598934234",
+  "familias": 6,
+  "entorno": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+  "hilos_onnx": 2,
+  "pesos_bytes": 178495423,
+  "modelo_carga_local_ms": 641,
+  "primera_inferencia_ms": 232.6,
+  "mediana_caliente_ms": 224.8,
+  "mediana_reglas_ms": 0.17,
+  "documentos_con_revision_humana": 0
+}

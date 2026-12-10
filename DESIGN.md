@@ -48,3 +48,5 @@ All colors are calibrated for WCAG 2.2 AA/AAA legibility (`>= 4.5:1` body text, 
 - **Monospace Data & Tokens:** `"Geist Mono Variable"` (bundled locally via `@fontsource-variable/geist-mono`).
 - **Prohibited:** `Inter`, generic serifs, `font-weight > 700`, italic text.
 - **Accessibility & Mobile Safety:** `1rem` (`16px`) on inputs/selects at `<= 640px`, `tabular-nums` on counters and tables, `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
+
+Hola, prueba

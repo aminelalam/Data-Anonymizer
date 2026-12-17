@@ -73,6 +73,45 @@ describe("Phase 1 · Detectores empresariales españoles, secretos y OutputGuard
     expect(found.some(([, v]) => v === "987654321")).toBe(false);
   });
 
+  it("la dirección no se come la línea siguiente y sigue cubriendo las partidas en dos líneas", () => {
+    const addresses = (text: string) =>
+      new CaseEngine([{ id: "p1", kind: "paragraph", location: "Doc", text }])
+        .findings.filter((f) => f.category === "DIRECCION")
+        .map((f) => text.slice(f.start, f.end));
+    for (const [text, expected] of [
+      [
+        "Domicilio: Avenida Diagonal 405, 08008 Barcelona\nIBAN abono: ES91 2100 0418 4502 0005 1332",
+        "Avenida Diagonal 405, 08008 Barcelona",
+      ],
+      [
+        "Calle Mayor 5, 28013\nTeléfono: 912 345 678",
+        "Calle Mayor 5, 28013",
+      ],
+      [
+        "Calle Mayor 5, 08008\nBarcelona. Otra frase.",
+        "Calle Mayor 5, 08008\nBarcelona",
+      ],
+      [
+        "Calle Gran Vía 42, 3º B\n28013 Madrid",
+        "Calle Gran Vía 42, 3º B\n28013 Madrid",
+      ],
+      [
+        "Calle Gran Vía 42, 3º\nB, 28013 Madrid",
+        "Calle Gran Vía 42, 3º\nB, 28013 Madrid",
+      ],
+      [
+        "Calle Gran\nVía 42,\n28013 Madrid",
+        "Calle Gran\nVía 42,\n28013 Madrid",
+      ],
+      [
+        "Paseo Marítimo 12, 2º A, 07014 Palma de Mallorca",
+        "Paseo Marítimo 12, 2º A, 07014 Palma de Mallorca",
+      ],
+      ["calle: Calle Alcalá 115, 28009 madrid", "Calle Alcalá 115, 28009 madrid"],
+    ])
+      expect(addresses(text)).toEqual([expected]);
+  });
+
   it("OutputGuard bloquea fugas en identificadores con guiones bajos", () => {
     const engine = new CaseEngine(
       [

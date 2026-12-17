@@ -17,11 +17,13 @@
 
 ### Corregido
 
+- El detector de direcciones ocultaba también el principio de la línea siguiente.
 - Los mapas con importes escalados se guardaban, pero no se podían volver a abrir: la aplicación indicaba que la contraseña era incorrecta. Afectaba a los niveles Medio y Macro y a las columnas escaladas a mano. Los mapas ya guardados se abren sin hacer nada, siempre que no hayan caducado.
 - El workflow de Azure Static Web Apps fallaba en el paso de despliegue. Si falta el token, ahora compila, verifica y omite solo la publicación.
 
 ### Cambiado
 
+- El servidor envía los archivos comprimidos y deja que el navegador guarde los que no cambian.
 - Interfaz rehecha desde cero:
   - «Ocultar datos» y «Restaurar datos» están siempre en la cabecera.
   - La entrada pide solo el documento y si quieres revisarlo. Lo técnico pasa a «Más opciones».

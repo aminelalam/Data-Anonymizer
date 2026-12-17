@@ -40,8 +40,17 @@ const institution = new RegExp(
     "(?:Court|Tribunal)|Hospital|Prison|University|Ltd\\.?|Limited|LLC|GmbH|Inc\\.?|Corp\\.?|SAS|S\\.r\\.l\\.|B\\.V\\.|S\\.L\\.U\\.|S\\.A\\.U\\.|S\\.L\\.L\\.|S\\.L\\.P\\.|S\\.L\\.|S\\.A\\.|S\\.C\\.P\\.|S\\.\\s*Coop\\.?|SLU|SAU|SL|SA)(?![\\p{L}\\p{M}\\d_])",
   "gu",
 );
-const addressPattern =
-  /(?<![\p{L}\p{M}\d_])(?:Calle|C\/|Avenida|Avda\.?|Av\.?|Plaza|Pza\.?|Paseo|Pº|Ronda|Camino|Carrer|Avinguda|Plaça)\s+\p{Lu}[\p{L}\p{M}\s'.-]{1,40},?\s+(?:n[º°.]?\s*)?\d{1,5}(?:\s*[,ºª°]\s*[\p{L}\p{M}\dºª°.\s-]{1,25})?(?:,?\s*\d{5}(?:\s+\p{Lu}[\p{L}\p{M}-]+){0,3})?/gu;
+// The optional floor/door part stays on its own line. Only a postcode or its town
+// may continue on the next one, and never a line that starts a "Label:" field.
+const town = String.raw`\p{Lu}[\p{L}\p{M}’'-]+(?:${space}(?:(?:de|del|la|las|los|el|d[’'])${space}){0,2}\p{Lu}[\p{L}\p{M}’'-]+){0,3}`;
+const wrap = String.raw`[ \t\u00a0]*\r?\n[ \t]*(?![^\n:]{0,30}:)`;
+const addressPattern = new RegExp(
+  String.raw`(?<![\p{L}\p{M}\d_])(?:Calle|C\/|Avenida|Avda\.?|Av\.?|Plaza|Pza\.?|Paseo|Pº|Ronda|Camino|Carrer|Avinguda|Plaça)\s+\p{Lu}[\p{L}\p{M}\s'.\-]{1,40},?\s+(?:n[º°.]?\s*)?\d{1,5}` +
+    String.raw`(?:\s*[,ºª°]\s*[\p{L}\p{M}\dºª°. \t\u00a0\-]{1,25})?` +
+    String.raw`(?:,?(?:[ \t\u00a0]*|${wrap})(?:[\p{L}\dºª°.]{1,4},?[ \t\u00a0]+)?\d{5}(?!\d)(?:${space}${town})?)?` +
+    String.raw`(?:(?<=(?<!\d)\d{5})${wrap}${town})?`,
+  "gu",
+);
 
 type Seed = { value: string; category: string };
 function found(

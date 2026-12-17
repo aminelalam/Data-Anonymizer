@@ -536,7 +536,7 @@ def build_functional_doc(metrics: dict, out_path: Path) -> None:
             ("Versión / Estado", f"{DOC_VERSION} · Fase 2 completada y verificada en verde"),
             ("Fecha de actualización", DOC_DATE),
             ("Repositorio de referencia", REPO_URL),
-            ("Evidencia de calidad", "Vitest 16 archivos (147/147) · Build dist/ OK · Playwright E2E (38/38)"),
+            ("Evidencia de calidad", "Vitest 16 archivos (149/149) · Build dist/ OK · Playwright E2E (38/38)"),
             ("Audiencia", "Negocio, Consultoría Minsait, Compliance/DPO y Equipo Técnico"),
             ("Fuente sincronizada", "docs/documento-funcional-pliego.md y código fuente verificado"),
         ],
@@ -590,8 +590,8 @@ def build_functional_doc(metrics: dict, out_path: Path) -> None:
         [
             (
                 "Flujo rápido en 1 clic y perfiles Micro / Medio / Macro (src/core/profiles.ts): ",
-                "selector 'Nivel de ofuscación' (Micro / Medio / Macro), checkbox 'Modo rápido en 1 clic' y "
-                "botón 'Ofuscar directamente (sin mapeo)' para archivos y texto pegado. El comando "
+                "opción 'No, ir directo' con tres niveles, que la interfaz llama Lo justo, Equilibrado y Máximo, "
+                "para archivos y texto pegado. El comando "
                 "op: 'quickObfuscate' ejecuta detección, políticas del perfil, OutputGuard y reescritura "
                 "saltando directamente a Stage 2 (Resultado).",
             ),
@@ -646,7 +646,7 @@ def build_functional_doc(metrics: dict, out_path: Path) -> None:
             (
                 "Pruebas unitarias, adaptadores, TTL, PPTX/XLSM y MCP",
                 "npm run test (Vitest)",
-                "16 archivos, 147 / 147 pruebas aprobadas (incl. ttl-maps [5], three-cases-and-pptx [4] y mcp-server [3]).",
+                "16 archivos, 149 / 149 pruebas aprobadas (incl. ttl-maps [5], three-cases-and-pptx [4] y mcp-server [3]).",
             ),
             (
                 "Compilación estricta y artefactos estáticos",
@@ -692,7 +692,7 @@ def build_functional_doc(metrics: dict, out_path: Path) -> None:
             (
                 "Arquitecto / Equipo TI Minsait",
                 "Publicar en Azure SWA con Entra ID e integrar Pliego MCP con Azure OpenAI en entornos de trabajo.",
-                "public/staticwebapp.config.json, GitHub Actions Azure SWA, mcp/pliego-mcp.mjs y suite 147 + 38 pruebas.",
+                "public/staticwebapp.config.json, GitHub Actions Azure SWA, mcp/pliego-mcp.mjs y suite 149 + 38 pruebas.",
             ),
         ],
         col_widths_cm=[3.8, 6.0, 7.2],
@@ -704,8 +704,8 @@ def build_functional_doc(metrics: dict, out_path: Path) -> None:
     add_subsection_heading(doc, "4.1 Modo Rápido en 1 clic (sin pantalla de mapeo) — Implementado")
     add_paragraph(
         doc,
-        "Desde ImportStage el usuario selecciona el nivel (Micro / Medio / Macro), marca 'Modo rápido en 1 clic' "
-        "y pulsa 'Ofuscar directamente (sin mapeo)' (tanto para archivos como para texto pegado). El worker ejecuta "
+        "Desde ImportStage el usuario elige 'No, ir directo' y cuánto ocultar: Lo justo (Micro), Equilibrado (Medio) "
+        "o Máximo (Macro), tanto para archivos como para texto pegado. El worker ejecuta "
         "op: 'quickObfuscate' aplicando automáticamente detección, choicesForProfile(), validación OutputGuard y "
         "reescritura del formato original (o .zip), aterrizando directamente en Stage 2 (Resultado).",
     )
@@ -901,6 +901,32 @@ def build_functional_doc(metrics: dict, out_path: Path) -> None:
         col_widths_cm=[4.2, 4.4, 8.4],
         font_size=8.4,
     )
+    add_subsection_heading(doc, "9.1 Prueba real con Azure OpenAI (Spain Central, diciembre de 2026)")
+    add_paragraph(
+        doc,
+        "Se ejecutó pliego_consultar_azure_seguro con un texto inventado que contenía empresa, CIF, persona, DNI, "
+        "correo, IBAN e importe:",
+    )
+    add_styled_table(
+        doc,
+        headers=["Medida", "gpt-4.1-mini", "gpt-4.1-nano"],
+        rows=[
+            ("Datos sustituidos antes de enviar", "7", "7"),
+            ("Importe enviado (real: 42.500,50 EUR)", "32.215,38 EUR (×0,758)", "73.576,87 EUR (×1,7312)"),
+            ("Datos reales en la respuesta de Azure", "0", "0"),
+            ("Restauración", "Exacta, sin etiquetas desconocidas", "Exacta, sin etiquetas desconocidas"),
+            ("Tokens (entrada + salida)", "281 + 73", "281 + 66"),
+            ("Latencia total / primer token", "1,17 s / 366 ms", "0,43 s / 181 ms"),
+            ("Coste aproximado por consulta", "0,00023 USD", "0,000055 USD"),
+        ],
+        col_widths_cm=[6.0, 5.5, 5.5],
+        font_size=8.6,
+    )
+    add_paragraph(
+        doc,
+        "Es una sola consulta corta por modelo. Demuestra que el circuito funciona, pero no mide la tasa de detección "
+        "ni el rendimiento con documentos reales. Se puede repetir con scripts/test-mcp-azure.mjs.",
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(out_path)
@@ -914,7 +940,7 @@ def build_functional_doc(metrics: dict, out_path: Path) -> None:
 SRC_INVENTORY: list[tuple[str, str, str, str]] = [
     ("UI React", "src/main.tsx", "App, stages, bounds, quickObfuscate", "Orquestación raíz React, flujo rápido 1-clic, perfiles Micro/Medio/Macro y etapas UI."),
     ("UI React", "src/style.css", "Sistema visual CSS", "Estilos completos de Pliego, selector de niveles/modo rápido, layout escritorio/móvil (390 px)."),
-    ("UI React", "src/ui/ImportStage.tsx", "ImportStage", "Etapa 0: carga multiarchivo (hasta 25 MiB), selector Micro/Medio/Macro, modo rápido 1-clic y Restaurar desde IA."),
+    ("UI React", "src/ui/ImportStage.tsx", "ImportStage", "Etapa 0: carga multiarchivo (hasta 25 MiB), elección entre revisar o ir directo, niveles y opciones avanzadas."),
     ("UI React", "src/ui/DossierStrip.tsx", "DossierStrip", "Barra de expediente multi-documento: lista de archivos, añadir documentos y filtro por archivo."),
     ("UI React", "src/ui/ColumnReview.tsx", "ColumnReview", "Revisión guiada por columnas tabulares (Original -> Ejemplo, políticas keep/label/link/scale/omit)."),
     ("UI React", "src/ui/NumberReview.tsx", "NumberReview", "Panel interactivo de revisión, búsqueda y sustitución/escalado de cifras numéricas."),
@@ -990,7 +1016,7 @@ def build_traceability_doc(metrics: dict, out_path: Path) -> None:
             (
                 "Métricas verificadas",
                 f"{metrics['src_count']} archivos en src/ ({metrics['total_src_lines']:,} líneas) · "
-                f"{metrics['vitest_count']} suites Vitest (147/147) · {metrics['e2e_count']} suites Playwright (38/38)",
+                f"{metrics['vitest_count']} suites Vitest (149/149) · {metrics['e2e_count']} suites Playwright (38/38)",
             ),
             (
                 "Infraestructura / MCP",
@@ -1019,7 +1045,7 @@ def build_traceability_doc(metrics: dict, out_path: Path) -> None:
         rows=[
             ("Módulos fuente en src/", f"{metrics['src_count']} archivos ({metrics['total_src_lines']:,} líneas)", "Incluye profiles.ts, adapters/pptx.ts e image-rewrite.ts."),
             ("Componentes MCP y Azure", "5 archivos clave (mcp/, public/, .github/, vercel.json)", "Servidor MCP stdio sin deps, config Azure SWA y workflow CI/CD."),
-            ("Vitest (Unit / Core / Adapters / MCP)", f"{metrics['vitest_count']} archivos · 147 / 147 aprobadas", "Incluye ttl-maps.test.ts [5], three-cases-and-pptx.test.ts [4], mcp-server.test.ts [3]."),
+            ("Vitest (Unit / Core / Adapters / MCP)", f"{metrics['vitest_count']} archivos · 149 / 149 aprobadas", "Incluye ttl-maps.test.ts [5], three-cases-and-pptx.test.ts [4], mcp-server.test.ts [3]."),
             ("Build de producción", "tsc --noEmit && vite build && notices -> Exit 0", "dist/ completo con staticwebapp.config.json y chunks lazy de pptx e image-rewrite."),
             ("Playwright E2E (Chromium real)", f"{metrics['e2e_count']} archivos · 38 / 38 aprobadas", "Incluye 1-clic con TTL, PPTX ofuscado+restaurado y PNG redactado con 0 red externa."),
             ("Dataset y corpus de regresión", f"{metrics['dataset_files_count']} archivos dataset + 216 corpus familiar", "15 escenarios empresariales reales + 12 familias × 3 idiomas × 6 formatos."),
@@ -1358,7 +1384,7 @@ def build_traceability_doc(metrics: dict, out_path: Path) -> None:
     )
 
     # 6. Mapa de cobertura de pruebas
-    add_section_heading(doc, "6.", "Mapa verificado de suites de pruebas (147 Vitest + 38 Playwright E2E)")
+    add_section_heading(doc, "6.", "Mapa verificado de suites de pruebas (149 Vitest + 38 Playwright E2E)")
     add_styled_table(
         doc,
         headers=["Categoría", "Suites verificadas en tests/", "Alcance cubierto y resultado"],
@@ -1371,7 +1397,7 @@ def build_traceability_doc(metrics: dict, out_path: Path) -> None:
             (
                 "Adaptadores y Seguridad (3 suites Vitest)",
                 "corpus.test.ts, pdf-corpus.test.ts, protecciones.test.ts",
-                "Hojas/filas ocultas, fórmulas sin caché, EML HTML inerte, DOCX SAX, PDF mixto/cifrado/truncado, CRC/ZIP-bomb y límites. Total Vitest: 16 archivos, 147/147 en verde.",
+                "Hojas/filas ocultas, fórmulas sin caché, EML HTML inerte, DOCX SAX, PDF mixto/cifrado/truncado, CRC/ZIP-bomb y límites. Total Vitest: 16 archivos, 149/149 en verde.",
             ),
             (
                 "End-to-End en Chromium real (9 suites Playwright)",
@@ -1404,7 +1430,7 @@ def build_traceability_doc(metrics: dict, out_path: Path) -> None:
                 "perfiles Micro/Medio/Macro (profiles.ts), PPTX (adapters/pptx.ts), XLSM sin macros (stripXlsmMacros), "
                 "redacción destructiva de imágenes (image-rewrite.ts), TTL en IndexedDB v2, Azure SWA + GitHub Actions "
                 f"y servidor MCP local (mcp/pliego-mcp.mjs). Inventario actualizado a {metrics['src_count']} módulos src/ "
-                "y 147 Vitest + 38 Playwright E2E aprobadas.",
+                "y 149 Vitest + 38 Playwright E2E aprobadas.",
             ),
         ],
         col_widths_cm=[1.6, 2.4, 4.0, 9.0],

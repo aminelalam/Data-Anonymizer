@@ -10,10 +10,10 @@
 
 Trabajar con IA sobre nóminas, contratos, facturas, informes médicos o libros de contabilidad suele obligarte a elegir entre **exponer datos confidenciales** o **anonimizar manualmente** rompiendo tablas, fórmulas y relaciones.
 
-Pliego resuelve el ciclo completo **de ida y vuelta**, ejecutándose íntegramente en tu navegador sin enviar un solo byte a servidores externos:
+Pliego resuelve el ciclo completo **de ida y vuelta**, ejecutándose íntegramente en tu navegador sin enviar tus documentos a ningún servidor:
 
 ```
-Documento original (.xlsx, .docx, .pdf, .csv, .eml, imagen…)
+Documento original (.xlsx, .docx, .pptx, .pdf, .csv, .eml, imagen…)
         │
         ▼  1. Análisis 100 % local (reglas + NER español + OCR offline)
 Revisión guiada (etiquetas semánticas, escalado proporcional o borrado)
@@ -30,11 +30,14 @@ Documento o texto restaurado con los datos reales + cambios de la IA
 ## Funcionalidades principales
 
 - **100 % local y privado**: todo corre en tu navegador mediante Web Workers y WebAssembly bajo una política CSP estricta (`default-src 'none'`, cero peticiones externas).
-- **Múltiples formatos**: `.xlsx`, `.docx`, `.pdf` (nativo y escaneado), `.csv`, `.tsv`, `.txt`, `.md`, `.json`, `.eml` e imágenes (`.png`, `.jpg`, `.jpeg`, `.webp`).
+- **Modo rápido en 1 clic**: elige un nivel (**Micro**, **Medio** o **Macro**) y descarga la copia sin pasar por la revisión.
+- **Múltiples formatos**: `.xlsx`, `.xlsm` (se exporta sin macros), `.docx`, `.pptx`, `.pdf` (nativo y escaneado), `.csv`, `.tsv`, `.txt`, `.md`, `.json`, `.eml` e imágenes (`.png`, `.jpg`, `.jpeg`, `.webp`).
 - **Conservación del formato original**:
   - **Excel (`.xlsx`)**: reescritura in-place manteniendo hojas, estilos, anchos y fórmulas seguras (`SUM`, ratios, referencias entre hojas), limpiando comentarios y metadatos de autor.
   - **Word (`.docx`)**: conserva negritas, tablas, encabezados y estilos eliminando revisiones borradas (`<w:del>`) y metadatos.
   - **PDF (`.pdf`)**: redacción física directamente sobre los streams internos (`Tj`/`TJ`) para que no quede texto confidencial oculto seleccionable, manteniendo el diseño visual.
+  - **PowerPoint (`.pptx`)**: conserva diseño, tablas, notas y gráficos.
+  - **Imágenes**: borra los píxeles de las zonas sensibles y los metadatos EXIF/XMP.
 - **OCR 100 % offline**: reconoce texto en imágenes y PDFs escaneados usando `tesseract.js` WASM local (`spa` + `eng`).
 - **Detección inteligente seleccionable (NER en español + reglas)**:
   - **Nivel 1 · Rápido español (`< 2 ms`)**: nomenclátor INE + contexto empresarial + reglas exactas (DNI/NIE, CIF, IBAN, tarjetas Luhn, NUSS, correos, teléfonos, IPs, direcciones y secretos JSON/YAML/ENV/JWT/Bearer/Stripe/Google/PEM).
@@ -43,14 +46,15 @@ Documento o texto restaurado con los datos reales + cambios de la IA
 - **Etiquetas semánticas por columna**: en lugar de etiquetas genéricas `[DATO_1]`, cada columna genera etiquetas con significado según su cabecera (`[PERSONA_1]`, `[CLIENTE_1]`, `[CENTRO_COSTE_1]`, `[UNIDAD_OPERATIVA_1]`, `[COL_A_1]`), vinculando valores repetidos para que la IA pueda cruzar, agrupar y contar filas.
 - **Escalado numérico proporcional reversible**: en columnas de importes o métricas numéricas puedes ocultar las cifras reales multiplicándolas por un factor secreto común por caso. Así **se preservan intactos los porcentajes, márgenes, rankings, proporciones y fórmulas**, y al restaurar se recuperan las cifras reales (incluyendo proyecciones editadas por la IA).
 - **Expedientes multi-documento**: sube varios archivos juntos (`.docx` + `.xlsx` + `.pdf`) compartiendo el mismo diccionario de etiquetas y descárgalos en un único `.zip`.
-- **Restauración directa de texto y documentos**: guarda el mapa de equivalencias cifrado con **AES-GCM 256 bits** (PBKDF2-SHA-256, 600.000 iteraciones) en IndexedDB o como archivo portátil `.pliegomap`, y restaura tanto respuestas de chat como archivos `.xlsx`, `.docx`, `.pdf`, `.csv` o `.txt` devueltos por la IA.
+- **Restauración directa de texto y documentos**: guarda el mapa de equivalencias cifrado con **AES-GCM 256 bits** (PBKDF2-SHA-256, 600.000 iteraciones) en IndexedDB o como archivo portátil `.pliegomap`, con caducidad automática (7 días por defecto), y restaura tanto respuestas de chat como archivos `.xlsx`, `.docx`, `.pptx`, `.pdf`, `.csv` o `.txt` devueltos por la IA.
+- **Servidor MCP local opcional**: ofusca y restaura texto desde un asistente compatible. Consulta [mcp/README.md](mcp/README.md).
 
 ---
 
 ## Cómo empezar
 
 ### Requisitos
-- **Node.js 20+** (probado con Node 24) y `npm`.
+- **Node.js 24** (la versión que usa la integración continua) y `npm`.
 
 ### Instalación y arranque local
 
@@ -106,14 +110,17 @@ npm run verify
 
 ```text
 src/
-├── adapters/        # Lectores locales (Excel, Word, PDF, OCR, EML, CSV/TSV/TXT)
+├── adapters/        # Lectores locales (Excel, Word, PowerPoint, PDF, OCR, EML, CSV/TSV/TXT)
 ├── core/            # Motor de casos, revisión por columnas, escalado, OutputGuard y mapas
 ├── detectors/       # Reglas españolas/secretos, NER Nivel 1 (INE) y NER Nivel 2 (BETO ONNX)
 ├── hooks/           # Comunicación tipada con el Web Worker
 ├── ui/              # Interfaz modular en React (Entrada, Revisión, Resultado, Restauración)
-├── ooxml-rewrite.ts # Reescritura y restauración in-place para .xlsx y .docx
+├── ooxml-rewrite.ts # Reescritura y restauración in-place para .xlsx, .docx y .pptx
+├── image-rewrite.ts # Redacción destructiva de píxeles en imágenes
+├── local-maps.ts    # Mapas cifrados en IndexedDB, con caducidad
 ├── pdf-rewrite.ts   # Redacción física en streams PDF (Tj/TJ) y restauración PDF
 └── worker.ts        # Web Worker principal del motor local
+mcp/                 # Servidor MCP local (Node.js, sin dependencias)
 scripts/
 ├── prepare-offline-assets.mjs # Prepara WASM y modelos locales (OCR + BETO ONNX)
 └── serve.mjs                  # Servidor estático local con CSP estricta
@@ -127,6 +134,18 @@ tests/
 
 ## Seguridad y privacidad
 
-- **Sin telemetría ni nube**: el procesamiento de documentos, OCR y modelos de IA se ejecuta al 100 % en el navegador del usuario.
+- **Sin telemetría ni nube**: en la aplicación web, el procesamiento de documentos, OCR y modelos de IA se ejecuta al 100 % en el navegador del usuario.
 - **Cifrado de mapas**: los mapas guardados en IndexedDB y los archivos `.pliegomap` usan AES-GCM de 256 bits con clave derivada mediante PBKDF2-SHA-256 (600.000 iteraciones y sal aleatoria). Sin la contraseña no es posible recuperarlos.
-- **Revisión humana recomendada**: ningún detector automático sustituye una revisión rápida del texto libre antes de enviarlo a una IA externa; Pliego ofrece vista previa exacta y un segundo paso de validación (`OutputGuard`) antes de copiar o exportar.
+- **Revisión humana necesaria**: el detector deja pasar algunos datos. Ningún automatismo sustituye una lectura del texto antes de enviarlo a una IA externa; Pliego ofrece vista previa exacta y un segundo paso de validación (`OutputGuard`) antes de copiar o exportar.
+- Consulta las garantías y los límites completos en [SECURITY.md](SECURITY.md).
+
+---
+
+## Documentación
+
+- [Manual de uso](docs/manual-de-uso.md)
+- [Arquitectura actual](docs/arquitectura-actual.md)
+- [Despliegue](docs/despliegue.md)
+- [Guía de contribución](CONTRIBUTING.md)
+- [Historial de cambios](CHANGELOG.md)
+- [Índice completo](docs/README.md)

@@ -45,9 +45,14 @@ export function preparePdf() {
       clearTimeout(timeout);
       port.terminate();
       ready = undefined;
-      reject(new ImportError("El recurso local de PDF no pudo prepararse."));
+      reject(
+        new ImportError(
+          "No se pudo cargar el lector de PDF. Comprueba la conexión y vuelve a intentarlo.",
+        ),
+      );
     };
-    const timeout = setTimeout(failed, 20000);
+    // Incluye la descarga del lector: con una red lenta puede tardar.
+    const timeout = setTimeout(failed, 120000);
     port.addEventListener("error", failed, { once: true });
     const started = (event: MessageEvent) => {
       if (event.data?.action !== "ready") return;

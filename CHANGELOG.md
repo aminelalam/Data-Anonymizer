@@ -17,6 +17,7 @@
 
 ### Corregido
 
+- Con una red lenta, abrir un PDF fallaba a los 20 segundos aunque el lector se estuviera descargando.
 - El detector de direcciones ocultaba también el principio de la línea siguiente.
 - Los mapas con importes escalados se guardaban, pero no se podían volver a abrir: la aplicación indicaba que la contraseña era incorrecta. Afectaba a los niveles Medio y Macro y a las columnas escaladas a mano. Los mapas ya guardados se abren sin hacer nada, siempre que no hayan caducado.
 - El workflow de Azure Static Web Apps fallaba en el paso de despliegue. Si falta el token, ahora compila, verifica y omite solo la publicación.

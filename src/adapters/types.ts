@@ -30,6 +30,15 @@ export interface Block {
   readonly hiddenRows?: ReadonlyArray<readonly [number, number]>;
   readonly hiddenCols?: ReadonlyArray<readonly [number, number]>;
   readonly pdfSpans?: readonly PdfTextSpan[];
+  readonly imageBoxes?: Array<{
+    start: number;
+    end: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }>;
+  readonly mediaPath?: string;
   readonly ocrConfidence?: number;
 }
 
@@ -40,8 +49,8 @@ export interface ParsedDocument {
 }
 
 export const LIMITS = {
-  inputBytes: 8 * 1024 * 1024,
-  expandedBytes: 32 * 1024 * 1024,
+  inputBytes: 25 * 1024 * 1024,
+  expandedBytes: 64 * 1024 * 1024,
   entryBytes: 12 * 1024 * 1024,
   entries: 2048,
   blocks: 50_000,

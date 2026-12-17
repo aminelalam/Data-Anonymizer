@@ -152,7 +152,7 @@ export function RestoreWorkspace({
             onClick={() => setMode("file")}
           >
             <IconFile size={14} />
-            <span>Insertar documento (.xlsx, .docx, .pdf, .csv, .txt)</span>
+            <span>Insertar documento (.xlsx, .docx, .pptx, .pdf, .csv, .txt)</span>
           </button>
         </div>
       )}
@@ -277,9 +277,9 @@ export function RestoreWorkspace({
             </span>
             <p>
               Arrastra aquí el archivo devuelto o editado por la IA (
-              <code>.xlsx</code>, <code>.docx</code>, <code>.pdf</code>,{" "}
-              <code>.csv</code>, <code>.tsv</code>, <code>.txt</code>,{" "}
-              <code>.md</code>, <code>.json</code>)
+              <code>.xlsx</code>, <code>.docx</code>, <code>.pptx</code>,{" "}
+              <code>.pdf</code>, <code>.csv</code>, <code>.tsv</code>,{" "}
+              <code>.txt</code>, <code>.md</code>, <code>.json</code>)
             </p>
             <button
               type="button"
@@ -296,7 +296,7 @@ export function RestoreWorkspace({
               type="file"
               hidden
               aria-label="Documento modificado para restaurar"
-              accept=".xlsx,.docx,.pdf,.csv,.tsv,.txt,.md,.json"
+              accept=".xlsx,.xlsm,.docx,.pptx,.pdf,.csv,.tsv,.txt,.md,.json"
               onChange={(e) => {
                 const chosen = e.target.files?.[0];
                 e.target.value = "";

@@ -21,7 +21,7 @@ describe('Admisión del contenedor Office', () => {
 
   it('rechaza el tamaño superior al límite antes de leer el archivo', async () => {
     const file = new File([new Uint8Array(LIMITS.inputBytes + 1)], 'entrada.txt')
-    await expect(parseDocument(file, () => {})).rejects.toThrow('8 MiB')
+    await expect(parseDocument(file, () => {})).rejects.toThrow('25 MiB')
   })
 })
 

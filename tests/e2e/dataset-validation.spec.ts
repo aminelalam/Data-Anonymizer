@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { strFromU8, unzipSync } from "fflate";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import * as XLSX from "xlsx";
 
 const caso = (rel: string) => resolve("tests/dataset/casos", rel);
@@ -351,5 +351,180 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     expect(Number(restBook.Sheets["Nóminas 2026"]!["D2"].v)).toBeCloseTo(42500.5, 2);
     expect(Number(restBook.Sheets["Nóminas 2026"]!["D3"].v)).toBeCloseTo(38000, 2);
     expect(restBook.Sheets["Nóminas 2026"]!["A2"].v).toBe("Ana Ruiz Vega");
+  });
+
+  test("Flujo rápido en 1 clic salta pantalla de mapeo, escala importes y permite guardar mapa con TTL", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByLabel("Nivel de ofuscación").selectOption("medio");
+    await page
+      .getByRole("checkbox", { name: /Modo rápido en 1 clic/i })
+      .check();
+
+    const dlPromise = page.waitForEvent("download");
+    await page.locator("input[type=file]").setInputFiles(caso("01-rrhh-nominas.xlsx"));
+    const dl = await dlPromise;
+    expect(dl.suggestedFilename()).toMatch(/-ofuscado\.xlsx$/);
+
+    // Landed straight on Stage 2 (Resultado) without ever entering ColumnReview
+    await expect(page.getByRole("heading", { level: 1, name: "Resultado" })).toBeVisible();
+    await expect(page.getByText(/Ofuscación directa completada/)).toBeVisible();
+
+    const obfBytes = await readFile((await dl.path())!);
+    const obfBook = XLSX.read(obfBytes, { type: "buffer", cellFormula: true });
+    expect(String(obfBook.Sheets["Nóminas 2026"]!["A2"].v)).toMatch(/^\[/);
+    expect(String(obfBook.Sheets["Nóminas 2026"]!["A2"].v)).not.toContain("Ana Ruiz");
+    const d2 = Number(obfBook.Sheets["Nóminas 2026"]!["D2"].v);
+    const d3 = Number(obfBook.Sheets["Nóminas 2026"]!["D3"].v);
+    expect(d2 / d3).toBeCloseTo(42500.5 / 38000, 3);
+
+    // Verify TTL selector is present when saving map
+    await page.getByRole("button", { name: "Guardar mapa de esta selección" }).click();
+    await page.getByLabel("Caducidad en este navegador").selectOption("3");
+    await page.getByLabel("Contraseña del nuevo mapa").fill("FastFlowTtl2026");
+    await page.getByRole("button", { name: "Guardar mapa cifrado" }).click();
+    await expect(page.getByText(/Mapa guardado ·/)).toBeVisible();
+
+    // A map holding scaled amounts must reopen in a later session and restore the book
+    await page.getByRole("button", { name: "Cerrar caso" }).click();
+    await page.getByRole("button", { name: "Restaurar desde IA" }).click();
+    await page
+      .getByLabel("Contraseña del mapa", { exact: true })
+      .fill("FastFlowTtl2026");
+    await page.getByRole("button", { name: "Abrir para restaurar" }).click();
+    await page.getByLabel("Documento modificado para restaurar").setInputFiles({
+      name: "nominas-escaladas.xlsx",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: obfBytes,
+    });
+    await expect(page.getByText(/Documento restaurado \(/)).toBeVisible();
+    const dlRestored = page.waitForEvent("download");
+    await page
+      .getByRole("button", { name: "Descargar documento restaurado" })
+      .click();
+    const restored = XLSX.read(
+      await readFile((await (await dlRestored).path())!),
+      { type: "buffer" },
+    ).Sheets["Nóminas 2026"]!;
+    expect(restored["A2"].v).toBe("Ana Ruiz Vega");
+    expect(Number(restored["D2"].v)).toBeCloseTo(42500.5, 2);
+  });
+
+  test("PowerPoint (.pptx) ofuscado y restaurado in-place en modo rápido sin fugas", async ({
+    page,
+  }) => {
+    const pptxBytes = zipSync({
+      "[Content_Types].xml": strToU8(
+        '<?xml version="1.0" encoding="UTF-8"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>' +
+          '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>' +
+          "</Types>",
+      ),
+      "ppt/presentation.xml": strToU8(
+        '<?xml version="1.0" encoding="UTF-8"?>' +
+          '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst></p:presentation>',
+      ),
+      "ppt/_rels/presentation.xml.rels": strToU8(
+        '<?xml version="1.0" encoding="UTF-8"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>' +
+          "</Relationships>",
+      ),
+      "ppt/slides/slide1.xml": strToU8(
+        '<?xml version="1.0" encoding="UTF-8"?>' +
+          '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+          "<p:cSld><p:spTree><p:sp><p:txBody>" +
+          "<a:p><a:r><a:t>Comité Minsait: cliente Ana Ruiz Vega (DNI 12345678Z, correo ana.ruiz@ejemplo.es)</a:t></a:r></a:p>" +
+          "</p:txBody></p:sp></p:spTree></p:cSld></p:sld>",
+      ),
+    });
+
+    await page.goto("/");
+    await page
+      .getByRole("checkbox", { name: /Modo rápido en 1 clic/i })
+      .check();
+    const dlObf = page.waitForEvent("download");
+    await page.locator("input[type=file]").setInputFiles({
+      name: "comite-direccion.pptx",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      buffer: Buffer.from(pptxBytes),
+    });
+    const obfDl = await dlObf;
+    expect(obfDl.suggestedFilename()).toBe("comite-direccion-ofuscado.pptx");
+    const obfBytes = await readFile((await obfDl.path())!);
+    const obfSlide = strFromU8(unzipSync(new Uint8Array(obfBytes))["ppt/slides/slide1.xml"]!);
+    expect(obfSlide).not.toContain("12345678Z");
+    expect(obfSlide).not.toContain("ana.ruiz@ejemplo.es");
+    expect(obfSlide).not.toContain("Ana Ruiz Vega");
+    expect(obfSlide).toContain("[DNI_1]");
+    expect(obfSlide).toContain("[CORREO_1]");
+
+    // Restore PPTX in-place via Restaurar respuesta -> Insertar documento
+    await page.getByRole("button", { name: "Restaurar respuesta" }).click();
+    await page.getByRole("tab", { name: /Insertar documento/ }).click();
+    await page
+      .getByLabel("Documento modificado para restaurar")
+      .setInputFiles({
+        name: "comite-direccion-ia.pptx",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        buffer: obfBytes,
+      });
+    await expect(
+      page.getByText(/Documento restaurado \(\d+ bloques\/celdas actualizados\)/),
+    ).toBeVisible();
+    const dlRest = page.waitForEvent("download");
+    await page
+      .getByRole("button", { name: "Descargar documento restaurado" })
+      .click();
+    const restBytes = await readFile((await (await dlRest).path())!);
+    const restSlide = strFromU8(unzipSync(new Uint8Array(restBytes))["ppt/slides/slide1.xml"]!);
+    expect(restSlide).toContain("12345678Z");
+    expect(restSlide).toContain("ana.ruiz@ejemplo.es");
+    expect(restSlide).toContain("Ana Ruiz Vega");
+  });
+
+  test("Imagen PNG escaneada exporta imagen con píxeles redactados destructivamente sin red externa", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://127.0.0.1:") &&
+        !url.startsWith("blob:") &&
+        !url.startsWith("data:")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    const origPng = await readFile(caso("04-ticket-imagen.png"));
+    await page.goto("/");
+    await page
+      .getByRole("checkbox", { name: /Modo rápido en 1 clic/i })
+      .check();
+
+    const dlPromise = page.waitForEvent("download");
+    await page.locator("input[type=file]").setInputFiles(caso("04-ticket-imagen.png"));
+    const dl = await dlPromise;
+    expect(dl.suggestedFilename()).toBe("04-ticket-imagen-ofuscado.png");
+
+    const redactedBytes = await readFile((await dl.path())!);
+    // Valid PNG magic header 89 50 4E 47
+    expect(redactedBytes[0]).toBe(0x89);
+    expect(redactedBytes[1]).toBe(0x50);
+    expect(redactedBytes[2]).toBe(0x4e);
+    expect(redactedBytes[3]).toBe(0x47);
+    // Re-encoded via OffscreenCanvas with redaction rectangles -> different bytes from original
+    expect(Buffer.compare(origPng, redactedBytes)).not.toBe(0);
+    expect(externalRequests).toEqual([]);
   });
 });

@@ -15,9 +15,17 @@ import type {
 import {
   applyColumns,
   generateScaleFactor,
+  parseScalableCell,
   planColumns,
+  scaleCellValue,
+  type ColumnAction,
   type ColumnPlan,
 } from "./core/column-review";
+import {
+  choicesForProfile,
+  PROFILES,
+  type ObfuscationProfile,
+} from "./core/profiles";
 import type { DictionaryEntry } from "./core";
 import type { ReviewedSelection } from "./core/reviewed-selection";
 import { fold, occurrences } from "./detectors/search";
@@ -274,6 +282,30 @@ async function rebuildEngine(progressId: number) {
   columns = planColumns(blocks, engine, scaleFactor);
 }
 
+function hasNumericMappings(map: ReadonlyMap<string, string>) {
+  return (
+    numberPairs.size > 0 ||
+    map.has("__SCALE_FACTOR__") ||
+    Array.from(map.keys()).some((k) => /^-?\d/.test(k))
+  );
+}
+
+const EXACT_STABLE_CATEGORIES = new Set([
+  "CORREO",
+  "TICKET",
+  "SISTEMA",
+  "CIF",
+  "DNI",
+  "NIE",
+  "IBAN",
+  "TELEFONO",
+  "NUSS",
+  "TARJETA",
+  "IP",
+  "ID_INTERNO",
+  "PROYECTO",
+]);
+
 async function rewriteSingleDocument(
   doc: DocRecord,
   approved: ReturnType<CaseEngine["approvedDocument"]>,
@@ -283,7 +315,7 @@ async function rewriteSingleDocument(
   const { values, isFormulaSafe } = approved;
   const docBlocks = blocks.filter((b) => b.docId === doc.id);
 
-  if (doc.extension === "xlsx" && doc.bytes) {
+  if ((doc.extension === "xlsx" || doc.extension === "xlsm") && doc.bytes) {
     const { rewriteXlsxInPlace } = await import("./ooxml-rewrite");
     const cellIndex = new Map<string, Block>();
     for (const b of docBlocks) {
@@ -354,6 +386,167 @@ async function rewriteSingleDocument(
       bytes,
       mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       extension: "docx",
+    };
+  }
+
+  if (doc.extension === "pptx" && doc.bytes) {
+    const { rewritePptxInPlace, rewriteXlsxInPlace } = await import(
+      "./ooxml-rewrite"
+    );
+    const { buildImageRedactions, redactImageBytes } = await import(
+      "./image-rewrite"
+    );
+    const { openPackage } = await import("./adapters/archive");
+    const byRawId = new Map<string, Block>();
+    for (const b of docBlocks) {
+      const rawId = doc.rawIdByBlockId.get(b.id) ?? b.id;
+      byRawId.set(rawId, b);
+    }
+
+    const mediaBlocks = docBlocks.filter(
+      (b) => b.mediaPath && b.imageBoxes?.length,
+    );
+    const redactedMedia = new Map<string, Uint8Array>();
+    if (mediaBlocks.length) {
+      const pkgParts = openPackage(doc.bytes);
+      const byMedia = new Map<string, Block[]>();
+      for (const mb of mediaBlocks) {
+        const arr = byMedia.get(mb.mediaPath!) ?? [];
+        arr.push(mb);
+        byMedia.set(mb.mediaPath!, arr);
+      }
+      for (const [mediaPath, mBlocks] of byMedia) {
+        const origImg = pkgParts.get(mediaPath);
+        if (!origImg) continue;
+        const boxes = buildImageRedactions(mBlocks, values);
+        if (!boxes.length) continue;
+        const mExt = mediaPath.split(".").pop()?.toLowerCase();
+        const imgMime =
+          mExt === "jpg" || mExt === "jpeg"
+            ? "image/jpeg"
+            : mExt === "webp"
+              ? "image/webp"
+              : "image/png";
+        redactedMedia.set(
+          mediaPath,
+          await redactImageBytes(origImg, imgMime, boxes),
+        );
+      }
+    }
+
+    const activeScaleRaw = approved.pairs.get("__SCALE_FACTOR__");
+    const activeScale =
+      activeScaleRaw &&
+      Number(activeScaleRaw) > 0 &&
+      Number.isFinite(Number(activeScaleRaw))
+        ? Number(activeScaleRaw)
+        : undefined;
+
+    const bytes = rewritePptxInPlace(
+      doc.bytes,
+      (originalText, ctx) => {
+        if (ctx.isChart && ctx.chartValueOrdinal !== undefined) {
+          const rawChartValId = `pptx:${ctx.partPath}:v:${ctx.chartValueOrdinal}`;
+          const block = byRawId.get(rawChartValId);
+          const val = block ? values.get(block.id) : undefined;
+          return val ? val.text : originalText;
+        }
+        if (
+          ctx.tableIndex !== undefined &&
+          ctx.row !== undefined &&
+          ctx.col !== undefined
+        ) {
+          const rawCellId = `pptx:${ctx.partPath}:t:${ctx.tableIndex}:${ctx.row}:${ctx.col}`;
+          const block = byRawId.get(rawCellId);
+          const val = block ? values.get(block.id) : undefined;
+          if (!val) return "";
+          const lines = val.text.split("\n");
+          if (lines.length === (ctx.cellParagraphCount ?? 1)) {
+            return lines[ctx.cellParagraphIndex ?? 0] ?? "";
+          }
+          return ctx.cellParagraphIndex === 0 ? val.text : "";
+        }
+        const rawParaId = `pptx:${ctx.partPath}:p:${ctx.ordinal}`;
+        const block = byRawId.get(rawParaId);
+        const val = block ? values.get(block.id) : undefined;
+        if (!val) return originalText.trim() ? "" : originalText;
+        return val.text;
+      },
+      {
+        includeSecondaryParts: includeHidden,
+        scaleFactor: activeScale,
+        redactedMedia: redactedMedia.size ? redactedMedia : undefined,
+        rewriteEmbeddedXlsx: (embedPath, embedBytes) => {
+          const embedPrefix = `pptx:embed:${embedPath}:`;
+          const embedName = embedPath.split("/").pop() || embedPath;
+          const embedCellIndex = new Map<string, Block>();
+          for (const [rawId, b] of byRawId) {
+            if (
+              rawId.startsWith(embedPrefix) &&
+              b.kind === "cell" &&
+              !b.reviewOnly
+            ) {
+              const locPrefix = `Incrustado (${embedName}) · `;
+              const withoutDoc =
+                b.docName && b.location.startsWith(`${b.docName} · `)
+                  ? b.location.slice(b.docName.length + 3)
+                  : b.location;
+              const rawLoc = withoutDoc.startsWith(locPrefix)
+                ? withoutDoc.slice(locPrefix.length)
+                : withoutDoc;
+              embedCellIndex.set(rawLoc, b);
+            }
+          }
+          return rewriteXlsxInPlace(
+            embedBytes,
+            (sheetName, address, hasFormula, formulaText) => {
+              const block = embedCellIndex.get(`${sheetName}!${address}`);
+              if (!block) return undefined;
+              const val = values.get(block.id);
+              if (!val) return undefined;
+              return {
+                text: val.text,
+                numeric: val.numeric,
+                keepFormula:
+                  hasFormula &&
+                  formulaText.length > 0 &&
+                  isFormulaSafe(formulaText),
+              };
+            },
+            { includeHiddenSheets: includeHidden },
+          );
+        },
+      },
+    );
+    return {
+      bytes,
+      mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      extension: "pptx",
+    };
+  }
+
+  if (
+    doc.bytes &&
+    (doc.extension === "png" ||
+      doc.extension === "jpg" ||
+      doc.extension === "jpeg" ||
+      doc.extension === "webp")
+  ) {
+    const { buildImageRedactions, redactImageBytes } = await import(
+      "./image-rewrite"
+    );
+    const imgMime =
+      doc.extension === "jpg" || doc.extension === "jpeg"
+        ? "image/jpeg"
+        : doc.extension === "webp"
+          ? "image/webp"
+          : "image/png";
+    const boxes = buildImageRedactions(docBlocks, values);
+    const bytes = await redactImageBytes(doc.bytes, imgMime, boxes);
+    return {
+      bytes,
+      mime: imgMime,
+      extension: doc.extension === "jpeg" ? "jpg" : doc.extension,
     };
   }
 
@@ -430,6 +623,203 @@ async function run(id: number, c: Command): Promise<void> {
       await rebuildEngine(id);
       offset = 0;
       break;
+    }
+    case "quickObfuscate": {
+      exported = undefined;
+      inventory = undefined;
+      numberPairs = new Map();
+      selectionMap.clear();
+      scaleFactor = generateScaleFactor();
+      searchQuery = "";
+      filter = "all";
+      filterCategory = "";
+      filterDocId = "";
+      dictionary = c.dictionary;
+      const spec = PROFILES[c.profile];
+      nerMode = c.nerMode ?? spec.nerMode;
+      enableOcr = c.enableOcr ?? spec.enableOcr;
+      if (c.baseUrl) activeBaseUrl = c.baseUrl;
+      const inputs = Array.isArray(c.input) ? c.input : [c.input];
+      await ingestFiles(inputs, id, true);
+      await rebuildEngine(id);
+      offset = 0;
+
+      let quickPolicies: Record<string, ColumnAction> | undefined;
+      if (columns.length > 0) {
+        quickPolicies = choicesForProfile(columns, c.profile);
+        engine = applyColumns(
+          blocks,
+          dictionary,
+          columns,
+          quickPolicies,
+          [],
+          numberPairs,
+          {
+            nerMode,
+            extraSignals: nerMode === "onnx" ? extraNerSignals : undefined,
+          },
+          scaleFactor,
+        );
+      } else {
+        const byId = new Map(blocks.map((b) => [b.id, b]));
+        const scaledRefs: string[] = [];
+        for (const f of engine.findings) {
+          if (f.decision) continue;
+          const blk = byId.get(f.blockId);
+          const literal = blk ? blk.text.slice(f.start, f.end) : "";
+          if (f.category === "SECRETO") {
+            engine.decide(f.id, { action: "suppress" });
+          } else if (f.category === "IMPORTE") {
+            if (spec.amountAction === "omit") {
+              engine.decide(f.id, { action: "suppress" });
+            } else if (spec.amountAction === "keep" || engine.hasMappedAmount(f)) {
+              engine.decide(f.id, { action: "keep" });
+            } else if (blk) {
+              const probe: Block = {
+                ...blk,
+                text: literal,
+                valueType:
+                  f.start === 0 && f.end === blk.text.length
+                    ? blk.valueType
+                    : undefined,
+                rawValue:
+                  f.start === 0 && f.end === blk.text.length
+                    ? blk.rawValue
+                    : undefined,
+              };
+              if (parseScalableCell(probe)) {
+                const scaled = scaleCellValue(probe, scaleFactor);
+                engine.decide(f.id, {
+                  action: "scale",
+                  value: scaled.text,
+                  numericValue: scaled.numeric,
+                });
+                scaledRefs.push(blk.location);
+              } else {
+                engine.decide(f.id, {
+                  action: "replace",
+                  entity: spec.linkEntities ? literal : undefined,
+                });
+              }
+            }
+          } else if (f.category === "FECHA") {
+            if (spec.dateAction === "keep") {
+              engine.decide(f.id, { action: "keep" });
+            } else {
+              const year = /(?:19|20)\d{2}/.exec(literal)?.[0];
+              if (year) {
+                engine.decide(f.id, { action: "generalize", value: year });
+              } else {
+                engine.decide(f.id, { action: "replace" });
+              }
+            }
+          } else {
+            engine.decide(f.id, {
+              action: "replace",
+              entity:
+                spec.linkEntities || EXACT_STABLE_CATEGORIES.has(f.category)
+                  ? literal
+                  : undefined,
+            });
+          }
+        }
+        const hasPptxCharts =
+          docs.some((d) => d.extension === "pptx") &&
+          blocks.some((b) => b.location.startsWith("Gráfico "));
+        if (spec.amountAction === "scale" && (scaledRefs.length || hasPptxCharts)) {
+          engine.setScaleMeta(
+            scaleFactor,
+            scaledRefs.length ? scaledRefs : ["PPTX:charts"],
+          );
+        }
+        engine.approve();
+      }
+
+      const approved = engine.approvedDocument(false);
+      let bytes: Uint8Array<ArrayBuffer> | undefined;
+      let mime: string | undefined;
+      let extension: string | undefined;
+
+      if (docs.length > 1) {
+        const bundleFiles: Record<string, Uint8Array> = Object.create(null);
+        const usedNames = new Set<string>();
+        for (const doc of docs) {
+          send({ id, progress: `Empaquetando ${doc.name}…` });
+          const res = await rewriteSingleDocument(doc, approved, false, c.font);
+          const dot = doc.name.lastIndexOf(".");
+          const stem = dot > 0 ? doc.name.slice(0, dot) : doc.name;
+          let outName = `${stem}-ofuscado.${res.extension}`;
+          let k = 2;
+          while (usedNames.has(outName)) {
+            outName = `${stem}-ofuscado-${k++}.${res.extension}`;
+          }
+          usedNames.add(outName);
+          bundleFiles[outName] = res.bytes;
+        }
+        const zipped = zipSync(bundleFiles, { level: 6 });
+        bytes = new Uint8Array(zipped.byteLength);
+        bytes.set(zipped);
+        mime = "application/zip";
+        extension = "zip";
+      } else if (docs.length === 1 && docs[0]!.bytes) {
+        const res = await rewriteSingleDocument(docs[0]!, approved, false, c.font);
+        bytes = res.bytes;
+        mime = res.mime;
+        extension = res.extension;
+      }
+
+      // Also prepare the default preview selection so Stage 2 displays text/table immediately
+      const p = page();
+      const firstSheet =
+        p.columns.find((colPlan) => Object.hasOwn(p.areas, colPlan.sheet))?.sheet ??
+        p.columns[0]?.sheet ??
+        (!p.hasProse ? p.sheets[0] ?? "" : "");
+      const previewMap = new Map<string, string>();
+      try {
+        if (firstSheet && p.areas[firstSheet]) {
+          const area = p.areas[firstSheet]!;
+          const maxRow = Math.min(area.lastRow, area.firstRow + 59);
+          const maxCol = Math.min(area.lastCol, area.firstCol + 11);
+          exported = engine.reviewedSelection(
+            {
+              kind: "table",
+              sheet: firstSheet,
+              firstRow: area.firstRow,
+              lastRow: maxRow,
+              firstCol: area.firstCol,
+              lastCol: maxCol,
+              includeHidden: false,
+            },
+            previewMap,
+          );
+        } else {
+          const visibleIds = blocks
+            .filter((b) => !b.reviewOnly && b.kind !== "cell" && !b.hidden)
+            .map((b) => b.id);
+          if (visibleIds.length) {
+            exported = engine.reviewedSelection(
+              { kind: "text", blockIds: visibleIds, includeHidden: false },
+              previewMap,
+            );
+          }
+        }
+      } catch {
+        exported = undefined;
+      }
+
+      selectionMap = approved.pairs;
+      send({
+        id,
+        page: p,
+        text: exported?.text,
+        bytes,
+        mime,
+        extension,
+        quickPolicies,
+        mapCount: approved.pairs.size,
+        hasNumericMap: hasNumericMappings(approved.pairs),
+      });
+      return;
     }
     case "addFiles": {
       if (!c.files.length) break;
@@ -669,13 +1059,6 @@ async function run(id: number, c: Command): Promise<void> {
         throw Error("Lee el texto que sigue visible antes de aprobar.");
       engine.approve();
       break;
-function hasNumericMappings(map: ReadonlyMap<string, string>) {
-  return (
-    numberPairs.size > 0 ||
-    map.has("__SCALE_FACTOR__") ||
-    Array.from(map.keys()).some((k) => /^-?\d/.test(k))
-  );
-}
 
     case "export": {
       exported = undefined;

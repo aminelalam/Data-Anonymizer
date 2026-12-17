@@ -28,6 +28,9 @@ async function getPolicy() {
   }
   return cachedPolicy;
 }
+const host =
+  process.env.HOST || (process.env.WEBSITE_SITE_NAME ? "0.0.0.0" : "127.0.0.1");
+const port = Number(process.env.PORT || 4173);
 createServer(async (req, res) => {
   try {
     let path = new URL(req.url, "http://localhost").pathname;
@@ -41,14 +44,14 @@ createServer(async (req, res) => {
       "Content-Security-Policy": policy,
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff",
+      "Permissions-Policy":
+        "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     });
     res.end(bytes);
   } catch {
     res.writeHead(404);
     res.end();
   }
-}).listen(Number(process.env.PORT || 4173), "127.0.0.1", () =>
-  console.log(
-    "Pliego disponible en http://127.0.0.1:" + (process.env.PORT || 4173),
-  ),
+}).listen(port, host, () =>
+  console.log(`Pliego disponible en http://${host}:${port}`),
 );

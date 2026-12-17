@@ -1,0 +1,107 @@
+name: Despliegue Pliego en Azure Static Web Apps
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# Secrets requeridos en Settings -> Secrets and variables -> Actions:
+# - AZURE_STATIC_WEB_APPS_API_TOKEN: token de despliegue de Azure Static Web Apps
+#   (se obtiene en Azure Portal -> Static Web App -> Manage deployment token).
+# - GITHUB_TOKEN: inyectado automáticamente por GitHub Actions para comentarios/entornos PR.
+#
+# Nota de arquitectura (Zero-Upload):
+# Pliego ejecuta el 100 % del procesamiento de documentos, OCR (Tesseract WASM) y NER
+# (BETO int8 en ONNX Runtime Web) en el navegador del usuario. Azure Static Web Apps
+# sirve únicamente archivos estáticos bajo las cabeceras de public/staticwebapp.config.json
+# (CSP estricta con 'wasm-unsafe-eval', connect-src 'self' y SSO opcional con Entra ID).
+
+# Si el token no está configurado, el workflow compila y verifica igualmente y
+# omite solo el despliegue, dejando un aviso en el resumen de la ejecución.
+
+env:
+  SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+
+jobs:
+  build_and_deploy:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    runs-on: ubuntu-latest
+    name: Compilar y desplegar dist/ en Azure SWA
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          lfs: false
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Preparar recursos offline (OCR, ORT y modelo BETO ONNX)
+        env:
+          NODE_OPTIONS: "--use-system-ca"
+        run: npm run prepare:offline
+
+      - name: Compilar aplicación estática (npm run build)
+        run: npm run build
+
+      - name: Verificar artefactos críticos en dist/
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f dist/index.html || { echo "Error: falta dist/index.html"; exit 1; }
+          test -f dist/staticwebapp.config.json || { echo "Error: falta dist/staticwebapp.config.json"; exit 1; }
+          CONFIG_SIZE=$(wc -c < dist/staticwebapp.config.json)
+          if [ "$CONFIG_SIZE" -gt 20480 ]; then
+            echo "Error: dist/staticwebapp.config.json supera el límite oficial de 20 KB de Azure SWA (${CONFIG_SIZE} bytes)"
+            exit 1
+          fi
+          grep -q "wasm-unsafe-eval" dist/staticwebapp.config.json || {
+            echo "Error: dist/staticwebapp.config.json no incluye 'wasm-unsafe-eval' en CSP"
+            exit 1
+          }
+          echo "Verificación correcta: dist/staticwebapp.config.json (${CONFIG_SIZE} bytes) listo para despliegue."
+
+      - name: Avisar si falta el token de despliegue
+        if: env.SWA_TOKEN == ''
+        run: echo "::warning::Despliegue en Azure Static Web Apps omitido, falta el secreto AZURE_STATIC_WEB_APPS_API_TOKEN."
+
+      - name: Desplegar dist/ en Azure Static Web Apps
+        id: deploy
+        if: env.SWA_TOKEN != ''
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: "upload"
+          app_location: "dist"
+          api_location: ""
+          output_location: ""
+          skip_app_build: true
+
+  close_pull_request_job:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    name: Limpiar entorno preview de PR
+    steps:
+      - name: Cerrar entorno temporal en Azure Static Web Apps
+        if: env.SWA_TOKEN != ''
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          action: "close"

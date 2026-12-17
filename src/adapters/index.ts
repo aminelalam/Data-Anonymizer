@@ -14,6 +14,7 @@ export async function prepare(): Promise<void> {
   await Promise.all([
     import("./excel"),
     import("./word"),
+    import("./pptx"),
     import("./mail"),
     import("./pdf").then((pdf) => pdf.preparePdf()),
   ]);
@@ -30,7 +31,7 @@ export async function parseDocument(
     if (typeof file === "string") readText(file, out);
     else {
       if (file.size > LIMITS.inputBytes)
-        throw new ImportError("El archivo supera el límite de 8 MiB.");
+        throw new ImportError("El archivo supera el límite de 25 MiB.");
       const extension = file.name.split(".").pop()?.toLowerCase();
       if (
         ![
@@ -40,6 +41,8 @@ export async function parseDocument(
           "md",
           "json",
           "xlsx",
+          "xlsm",
+          "pptx",
           "pdf",
           "docx",
           "eml",
@@ -50,16 +53,22 @@ export async function parseDocument(
         ].includes(extension || "")
       ) {
         throw new ImportError(
-          "Formato no admitido. Selecciona TXT, CSV, TSV, MD, JSON, XLSX, PDF, DOCX, EML o imagen (PNG/JPG/WEBP).",
+          "Formato no admitido. Selecciona TXT, CSV, TSV, MD, JSON, XLSX, XLSM, PPTX, PDF, DOCX, EML o imagen (PNG/JPG/WEBP).",
         );
       }
       if (["png", "jpg", "jpeg", "webp"].includes(extension || "")) {
         if (!options?.baseUrl)
           throw new ImportError("Falta la ruta base para ejecutar OCR local.");
         progress("Ejecutando OCR local sobre la imagen…");
-        const { recognizeImageOffline } = await import("./ocr");
+        const imgBytes = new Uint8Array(await file.arrayBuffer());
+        const [{ recognizeImageOffline }, { imageDimensionsFromBytes }] =
+          await Promise.all([import("./ocr"), import("../image-rewrite")]);
+        const dims = imageDimensionsFromBytes(imgBytes);
         const ocr = await recognizeImageOffline(file, options.baseUrl, {
           page: 1,
+          coordinateSpace: "image",
+          pixelWidth: dims?.width,
+          pixelHeight: dims?.height,
         });
         if (!ocr.text.trim())
           throw new ImportError("No se pudo extraer texto de la imagen.");
@@ -69,6 +78,7 @@ export async function parseDocument(
           text: ocr.text,
           location: `Imagen · OCR local (${ocr.confidence}% confianza)`,
           pdfSpans: ocr.spans,
+          imageBoxes: ocr.imageBoxes,
           ocrConfidence: ocr.confidence,
         });
         out.warnings.push(
@@ -81,10 +91,17 @@ export async function parseDocument(
         throw new ImportError(
           "Contenedor Office cifrado o de formato antiguo. Abre una copia local sin cifrar en un formato admitido.",
         );
-      if (extension === "xlsx")
+      if (extension === "xlsx" || extension === "xlsm") {
         (await import("./excel")).readExcel(bytes, out, progress);
-      else if (extension === "docx")
+        if (extension === "xlsm") {
+          out.warnings.push(
+            "Libro habilitado para macros (.xlsm): el código VBA no se ejecuta y se eliminará al exportar en formato limpio (.xlsx).",
+          );
+        }
+      } else if (extension === "docx")
         (await import("./word")).readWord(bytes, out, progress);
+      else if (extension === "pptx")
+        await (await import("./pptx")).readPptx(bytes, out, progress, options);
       else if (extension === "eml")
         await (await import("./mail")).readMail(bytes, out);
       else if (extension === "pdf")

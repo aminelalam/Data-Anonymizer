@@ -2337,6 +2337,31 @@ footer strong {
   }
 }
 
+/* Fast Flow 1-click actions & Profile hint */
+.drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.fast-mode-check {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+}
+
+.profile-hint {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 420;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

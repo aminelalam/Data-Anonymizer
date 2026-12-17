@@ -9,6 +9,7 @@ import {
   formatRemainingTtl,
   importEncryptedMap,
   isExpired,
+  isResponsePairs,
   listMapEntries,
   purgeAllMaps,
   purgeExpiredMaps,
@@ -76,6 +77,23 @@ describe("TTL de mapas temporales cifrados", () => {
     expect(MAX_IMPORT_BYTES).toBe(5 * 1024 * 1024);
     const oversized = "a".repeat(MAX_IMPORT_BYTES + 1);
     await expect(importEncryptedMap(oversized)).rejects.toThrow(/5 MB/);
+  });
+
+  it("acepta al abrir las equivalencias que genera el escalado proporcional", () => {
+    expect(
+      isResponsePairs([
+        ["[CLIENTE_1]", "Acme SL"],
+        ["902,46", "1234,56"],
+        ["902.46", "1234,56"],
+        ["-12,50 €", "-17,10 €"],
+        ["__SCALE_FACTOR__", "0.731"],
+        ["__SCALED_COLS__", '["Tabla!B"]'],
+      ]),
+    ).toBe(true);
+    expect(isResponsePairs({})).toBe(false);
+    expect(isResponsePairs([["", "x"]])).toBe(false);
+    expect(isResponsePairs([["[CLIENTE_1]"]])).toBe(false);
+    expect(isResponsePairs([["[CLIENTE_1]", 7]])).toBe(false);
   });
 
   it("exporta la API completa de gestión y purga de mapas", () => {

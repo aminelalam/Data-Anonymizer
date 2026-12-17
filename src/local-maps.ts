@@ -1,4 +1,4 @@
-import { isInteger, type ResponsePair } from "./core/response-map";
+import type { ResponsePair } from "./core/response-map";
 
 const storeName = "mapas";
 const expiryStoreName = "expiracion";
@@ -402,6 +402,24 @@ export async function importEncryptedMap(
   });
   return record.id;
 }
+/**
+ * AES-GCM already authenticates the payload, so only its structure is checked.
+ * Keys are not limited to labels and integers: proportional scaling also stores
+ * decimals, formatted amounts and the __SCALE_FACTOR__ / __SCALED_COLS__ entries.
+ */
+export function isResponsePairs(value: unknown): value is ResponsePair[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (p) =>
+        Array.isArray(p) &&
+        p.length === 2 &&
+        typeof p[0] === "string" &&
+        p[0].length > 0 &&
+        typeof p[1] === "string",
+    )
+  );
+}
 export async function unlockMap(
   id: string,
   password: string,
@@ -421,19 +439,8 @@ export async function unlockMap(
       data.encrypted,
     );
     const pairs: unknown = JSON.parse(new TextDecoder().decode(clear));
-    if (
-      !Array.isArray(pairs) ||
-      !pairs.every(
-        (p) =>
-          Array.isArray(p) &&
-          p.length === 2 &&
-          typeof p[0] === "string" &&
-          (isInteger(p[0]) || /^\[[A-Z][A-Z0-9_]*_[1-9]\d*\]$/.test(p[0])) &&
-          typeof p[1] === "string",
-      )
-    )
-      throw Error();
-    return pairs as ResponsePair[];
+    if (!isResponsePairs(pairs)) throw Error();
+    return pairs;
   } catch {
     throw Error(
       "No se pudo abrir el mapa. Comprueba la contraseña y el mapa elegido.",

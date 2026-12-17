@@ -385,6 +385,31 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     await page.getByLabel("Contraseña del nuevo mapa").fill("FastFlowTtl2026");
     await page.getByRole("button", { name: "Guardar mapa cifrado" }).click();
     await expect(page.getByText(/Mapa guardado ·/)).toBeVisible();
+
+    // A map holding scaled amounts must reopen in a later session and restore the book
+    await page.getByRole("button", { name: "Cerrar caso" }).click();
+    await page.getByRole("button", { name: "Restaurar desde IA" }).click();
+    await page
+      .getByLabel("Contraseña del mapa", { exact: true })
+      .fill("FastFlowTtl2026");
+    await page.getByRole("button", { name: "Abrir para restaurar" }).click();
+    await page.getByLabel("Documento modificado para restaurar").setInputFiles({
+      name: "nominas-escaladas.xlsx",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: obfBytes,
+    });
+    await expect(page.getByText(/Documento restaurado \(/)).toBeVisible();
+    const dlRestored = page.waitForEvent("download");
+    await page
+      .getByRole("button", { name: "Descargar documento restaurado" })
+      .click();
+    const restored = XLSX.read(
+      await readFile((await (await dlRestored).path())!),
+      { type: "buffer" },
+    ).Sheets["Nóminas 2026"]!;
+    expect(restored["A2"].v).toBe("Ana Ruiz Vega");
+    expect(Number(restored["D2"].v)).toBeCloseTo(42500.5, 2);
   });
 
   test("PowerPoint (.pptx) ofuscado y restaurado in-place en modo rápido sin fugas", async ({

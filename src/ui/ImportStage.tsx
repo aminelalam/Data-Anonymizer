@@ -1,4 +1,8 @@
 import { useRef, useState } from "react";
+import {
+  PROFILES,
+  type ObfuscationProfile,
+} from "../core/profiles";
 import type { NerMode } from "../detectors/ner-provider";
 import {
   IconArrowRight,
@@ -19,8 +23,9 @@ const EXAMPLE_TEXT =
   "Cliente\tPosición\tImporte EUR\tObservación\nTaller Lumbre\tFacturado\t1200\tIncluye ajuste de 200\nTaller Lumbre\tRegistrado\t1000\tAjuste pendiente de registrar";
 
 const FORMATS = [
-  "XLSX",
+  "XLSX / XLSM",
   "DOCX",
+  "PPTX",
   "PDF",
   "EML",
   "CSV / TSV",
@@ -42,6 +47,10 @@ export function ImportStage({
   setPaste,
   dict,
   setDict,
+  profile,
+  onProfileChange,
+  fastMode,
+  setFastMode,
   nerMode,
   setNerMode,
   enableOcr,
@@ -50,6 +59,7 @@ export function ImportStage({
   prepared,
   fontUrl,
   onLoad,
+  onQuickLoad,
   onPrepare,
 }: {
   tab: string;
@@ -58,6 +68,10 @@ export function ImportStage({
   setPaste: (v: string) => void;
   dict: string;
   setDict: (v: string) => void;
+  profile: ObfuscationProfile;
+  onProfileChange: (p: ObfuscationProfile) => void;
+  fastMode: boolean;
+  setFastMode: (v: boolean) => void;
   nerMode: NerMode;
   setNerMode: (m: NerMode) => void;
   enableOcr: boolean;
@@ -66,10 +80,12 @@ export function ImportStage({
   prepared: boolean;
   fontUrl: string;
   onLoad: (input: File | File[] | string, terms?: string) => void;
+  onQuickLoad: (input: File | File[] | string, terms?: string) => void;
   onPrepare: () => void;
 }) {
   const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const nextPickQuickRef = useRef(false);
 
   return (
     <div className="layout">
@@ -104,7 +120,9 @@ export function ImportStage({
                 setDrag(false);
                 const files = Array.from(e.dataTransfer.files ?? []);
                 if (!busy && files.length) {
-                  onLoad(files.length === 1 ? files[0]! : files);
+                  const payload = files.length === 1 ? files[0]! : files;
+                  if (fastMode) onQuickLoad(payload);
+                  else onLoad(payload);
                 }
               }}
             >
@@ -113,8 +131,9 @@ export function ImportStage({
               </span>
               <h2>Arrastra uno o varios documentos aquí</h2>
               <p>
-                Conserva el diseño y las fórmulas en Excel, Word o PDF, y
-                comparte etiquetas coherentes entre archivos de un expediente.
+                Conserva el diseño y las fórmulas en Excel, Word, PowerPoint o
+                PDF, redacta imágenes por OCR local y comparte etiquetas entre
+                archivos.
               </p>
               <div className="format-chips" aria-label="Formatos compatibles">
                 {FORMATS.map((fmt) => (
@@ -123,24 +142,43 @@ export function ImportStage({
                   </span>
                 ))}
               </div>
-              <button
-                type="button"
-                className="primary"
-                disabled={busy}
-                onClick={() => fileRef.current?.click()}
-              >
-                Elegir archivo
-              </button>
+              <div className="drop-actions">
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy}
+                  onClick={() => {
+                    nextPickQuickRef.current = fastMode;
+                    fileRef.current?.click();
+                  }}
+                >
+                  Elegir archivo
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    nextPickQuickRef.current = true;
+                    fileRef.current?.click();
+                  }}
+                >
+                  Ofuscar directamente (sin mapeo)
+                </button>
+              </div>
               <input
                 ref={fileRef}
                 type="file"
                 hidden
                 multiple
-                accept=".txt,.csv,.tsv,.md,.json,.xlsx,.pdf,.eml,.docx,.png,.jpg,.jpeg,.webp"
+                accept=".txt,.csv,.tsv,.md,.json,.xlsx,.xlsm,.pptx,.pdf,.eml,.docx,.png,.jpg,.jpeg,.webp"
                 onChange={(e) => {
                   const files = Array.from(e.target.files ?? []);
+                  const runQuick = nextPickQuickRef.current || fastMode;
+                  nextPickQuickRef.current = false;
                   if (files.length) {
-                    onLoad(files.length === 1 ? files[0]! : files);
+                    const payload = files.length === 1 ? files[0]! : files;
+                    if (runQuick) onQuickLoad(payload);
+                    else onLoad(payload);
                   }
                   e.target.value = "";
                 }}
@@ -148,6 +186,39 @@ export function ImportStage({
             </div>
 
             <div className="options-grid">
+              <label className="check-inline fast-mode-check">
+                <input
+                  type="checkbox"
+                  checked={fastMode}
+                  onChange={(e) => setFastMode(e.target.checked)}
+                />
+                <span>
+                  <strong>Modo rápido en 1 clic:</strong> ofuscar y descargar
+                  directamente sin entrar en la pantalla de mapeo
+                </span>
+              </label>
+              <label>
+                Nivel de ofuscación (perfil automático)
+                <span className="select-wrap">
+                  <select
+                    aria-label="Nivel de ofuscación"
+                    value={profile}
+                    onChange={(e) =>
+                      onProfileChange(e.target.value as ObfuscationProfile)
+                    }
+                  >
+                    {(["micro", "medio", "macro"] as const).map((id) => (
+                      <option key={id} value={id}>
+                        {PROFILES[id].title}
+                      </option>
+                    ))}
+                  </select>
+                  <IconChevronDown size={15} className="select-chevron" />
+                </span>
+                <small className="profile-hint">
+                  {PROFILES[profile].subtitle}
+                </small>
+              </label>
               <label>
                 Detección de nombres y empresas
                 <span className="select-wrap">
@@ -202,6 +273,25 @@ export function ImportStage({
               />
             </label>
             <label>
+              Nivel de ofuscación (perfil automático)
+              <span className="select-wrap">
+                <select
+                  aria-label="Nivel de ofuscación"
+                  value={profile}
+                  onChange={(e) =>
+                    onProfileChange(e.target.value as ObfuscationProfile)
+                  }
+                >
+                  {(["micro", "medio", "macro"] as const).map((id) => (
+                    <option key={id} value={id}>
+                      {PROFILES[id].title}
+                    </option>
+                  ))}
+                </select>
+                <IconChevronDown size={15} className="select-chevron" />
+              </span>
+            </label>
+            <label>
               Detección de nombres y empresas
               <span className="select-wrap">
                 <select
@@ -222,14 +312,23 @@ export function ImportStage({
                 <IconChevronDown size={15} className="select-chevron" />
               </span>
             </label>
-            <button
-              type="button"
-              className="primary"
-              disabled={busy || !paste.trim()}
-              onClick={() => onLoad(paste)}
-            >
-              Analizar texto
-            </button>
+            <div className="bar">
+              <button
+                type="button"
+                className="primary"
+                disabled={busy || !paste.trim()}
+                onClick={() => onLoad(paste)}
+              >
+                Analizar texto
+              </button>
+              <button
+                type="button"
+                disabled={busy || !paste.trim()}
+                onClick={() => onQuickLoad(paste)}
+              >
+                Ofuscar directamente (sin mapeo)
+              </button>
+            </div>
           </div>
         ) : (
           <div role="tabpanel">

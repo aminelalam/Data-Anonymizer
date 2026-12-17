@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  DEFAULT_TTL_DAYS,
   deleteMap,
   exportEncryptedMap,
+  formatRemainingTtl,
   importEncryptedMap,
   listMapEntries,
   mapTitle,
+  purgeAllMaps,
   saveMap,
   unlockMap,
   type MapEntry,
@@ -110,7 +113,8 @@ export function SaveSelectionMap({
 }) {
   const [pairs, setPairs] = useState<ResponsePair[]>(),
     [password, setPassword] = useState(""),
-    [label, setLabel] = useState(defaultLabel.replace(/\.[^.]+$/, ""));
+    [label, setLabel] = useState(defaultLabel.replace(/\.[^.]+$/, "")),
+    [ttlDays, setTtlDays] = useState<number | null>(DEFAULT_TTL_DAYS);
   const [busy, wait] = useState(false),
     [message, say] = useState(""),
     [savedId, setSavedId] = useState<string>();
@@ -176,6 +180,32 @@ export function SaveSelectionMap({
                   abrirlo.
                 </small>
               </label>
+              <label>
+                Caducidad en este navegador
+                <span className="select-wrap">
+                  <select
+                    value={ttlDays === null ? "none" : String(ttlDays)}
+                    onChange={(e) =>
+                      setTtlDays(
+                        e.target.value === "none"
+                          ? null
+                          : Number(e.target.value),
+                      )
+                    }
+                  >
+                    <option value="7">7 días (recomendado)</option>
+                    <option value="3">3 días</option>
+                    <option value="1">1 día</option>
+                    <option value="none">Sin caducidad automática</option>
+                  </select>
+                  <IconChevronDown size={15} className="select-chevron" />
+                </span>
+                <small>
+                  {ttlDays
+                    ? `Se borrará automáticamente pasados ${ttlDays === 1 ? "1 día" : `${ttlDays} días`}.`
+                    : "Permanecerá guardado hasta que lo elimines manualmente."}
+                </small>
+              </label>
               <button
                 type="button"
                 className="primary"
@@ -191,6 +221,7 @@ export function SaveSelectionMap({
                       password,
                       controller.signal,
                       label,
+                      ttlDays,
                     );
                     if (!controller.signal.aborted) {
                       setSavedId(id);
@@ -261,7 +292,8 @@ export function MapLibrary({
     [id, select] = useState("");
   const [password, setPassword] = useState(""),
     [pairs, setPairs] = useState<ResponsePair[]>(),
-    [removing, remove] = useState(false);
+    [removing, remove] = useState(false),
+    [removingAll, setRemovingAll] = useState(false);
   const [message, say] = useState(""),
     [busy, wait] = useState(false);
   const importInput = useRef<HTMLInputElement>(null);
@@ -270,6 +302,7 @@ export function MapLibrary({
     setPairs(undefined);
     setPassword("");
     remove(false);
+    setRemovingAll(false);
     say("");
   }
 
@@ -300,6 +333,7 @@ export function MapLibrary({
   }
 
   const activeEntry = entries.find((e) => e.id === id);
+  const remainingTtl = formatRemainingTtl(activeEntry?.expiresAt);
 
   return (
     <div className="saved-maps">
@@ -375,6 +409,7 @@ export function MapLibrary({
                   <IconChevronDown size={15} className="select-chevron" />
                 </span>
               </label>
+              {remainingTtl && <small>{remainingTtl}</small>}
               {pairs ? (
                 <>
                   <MapTable pairs={pairs} />
@@ -494,9 +529,59 @@ export function MapLibrary({
                   <button
                     type="button"
                     className="quiet btn-sm"
-                    onClick={() => remove(true)}
+                    onClick={() => {
+                      setRemovingAll(false);
+                      remove(true);
+                    }}
                   >
                     Eliminar este mapa
+                  </button>
+                )}
+                {removingAll ? (
+                  <div className="delete-confirm-box">
+                    <p>
+                      Se eliminarán todos los mapas guardados en este navegador
+                      ({entries.length}). Esta acción no afecta a las copias{" "}
+                      <code>.pliegomap</code> descargadas.
+                    </p>
+                    <div className="bar">
+                      <button
+                        type="button"
+                        className="btn-danger btn-sm"
+                        onClick={() =>
+                          run(async () => {
+                            const deleted = await purgeAllMaps();
+                            reset();
+                            await refresh();
+                            say(
+                              deleted === 1
+                                ? "Se ha eliminado 1 mapa guardado."
+                                : `Se han eliminado ${deleted} mapas guardados.`,
+                            );
+                          })
+                        }
+                      >
+                        Confirmar borrado total
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-sm"
+                        onClick={() => setRemovingAll(false)}
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="quiet btn-sm"
+                    onClick={() => {
+                      remove(false);
+                      setRemovingAll(true);
+                    }}
+                  >
+                    Eliminar todos los mapas guardados
                   </button>
                 )}
               </div>

@@ -78,20 +78,35 @@ export function ResultStage({
   const area = areaFor(hidden ? page.allAreas : page.areas, sheet);
   const defaultView = area && initialRange(area);
 
+  const isImageExt =
+    page.sourceExtension === "png" ||
+    page.sourceExtension === "jpg" ||
+    page.sourceExtension === "jpeg" ||
+    page.sourceExtension === "webp";
+
   const supportsOriginalExport =
     page.documents.length > 1 ||
     page.sourceExtension === "xlsx" ||
+    page.sourceExtension === "xlsm" ||
     page.sourceExtension === "docx" ||
-    page.sourceExtension === "pdf";
+    page.sourceExtension === "pptx" ||
+    page.sourceExtension === "pdf" ||
+    isImageExt;
 
   const originalLabel =
     page.documents.length > 1
       ? `Descargar expediente completo ofuscado (.zip · ${page.documents.length} archivos)`
       : page.sourceExtension === "xlsx"
         ? "Descargar Excel original ofuscado (.xlsx)"
-        : page.sourceExtension === "docx"
-          ? "Descargar Word original ofuscado (.docx)"
-          : "Descargar PDF original ofuscado (.pdf)";
+        : page.sourceExtension === "xlsm"
+          ? "Descargar Excel sin macros ofuscado (.xlsx)"
+          : page.sourceExtension === "docx"
+            ? "Descargar Word original ofuscado (.docx)"
+            : page.sourceExtension === "pptx"
+              ? "Descargar PowerPoint original ofuscado (.pptx)"
+              : isImageExt
+                ? "Descargar imagen redactada (píxeles ocultos)"
+                : "Descargar PDF original ofuscado (.pdf)";
 
   async function handleExportOriginal() {
     if (page.documents.length > 1) {

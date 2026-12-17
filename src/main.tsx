@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { ColumnAction } from "./core/column-review";
+import { PROFILES, type ObfuscationProfile } from "./core/profiles";
 import { areaFor, initialRange } from "./core/sheet-area";
 import type { NerMode } from "./detectors/ner-provider";
 import { useCaseWorker } from "./hooks/useCaseWorker";
@@ -55,6 +56,8 @@ function App() {
   const [tab, setTab] = useState("Archivo");
   const [paste, setPaste] = useState("");
   const [dict, setDict] = useState("");
+  const [profile, setProfile] = useState<ObfuscationProfile>("medio");
+  const [fastMode, setFastMode] = useState(false);
   const [nerMode, setNerMode] = useState<NerMode>("fast");
   const [enableOcr, setEnableOcr] = useState(true);
   const [prepared, setPrepared] = useState(false);
@@ -151,26 +154,36 @@ function App() {
     setMessage("");
   }
 
+  function handleProfileChange(next: ObfuscationProfile) {
+    setProfile(next);
+    setNerMode(PROFILES[next].nerMode);
+    setEnableOcr(PROFILES[next].enableOcr);
+  }
+
+  function parseDictLines(terms: string) {
+    return terms
+      .split("\n")
+      .filter((s) => s.trim())
+      .map((s) => {
+        const [category, ...aliases] = s.split("|").map((x) => x.trim());
+        if (!category || !aliases.length || aliases.some((a) => !a))
+          throw Error(
+            "Diccionario: usa CATEGORÍA|nombre|alias, una entidad por línea.",
+          );
+        return { category, aliases };
+      });
+  }
+
   function load(input: File | File[] | string, terms = dict) {
     const files = Array.isArray(input) ? input : typeof input === "string" ? [] : [input];
     for (const f of files) {
-      if (f.size > 8 * 1024 * 1024) {
-        setMessage(`El archivo «${f.name}» supera el límite de entrada de 8 MiB.`);
+      if (f.size > 25 * 1024 * 1024) {
+        setMessage(`El archivo «${f.name}» supera el límite de entrada de 25 MiB.`);
         return;
       }
     }
     void task(async () => {
-      const dictionary = terms
-        .split("\n")
-        .filter((s) => s.trim())
-        .map((s) => {
-          const [category, ...aliases] = s.split("|").map((x) => x.trim());
-          if (!category || !aliases.length || aliases.some((a) => !a))
-            throw Error(
-              "Diccionario: usa CATEGORÍA|nombre|alias, una entidad por línea.",
-            );
-          return { category, aliases };
-        });
+      const dictionary = parseDictLines(terms);
       const r = await call({
         op: "open",
         input,
@@ -206,10 +219,94 @@ function App() {
     });
   }
 
+  function quickLoad(input: File | File[] | string, terms = dict) {
+    const files = Array.isArray(input) ? input : typeof input === "string" ? [] : [input];
+    for (const f of files) {
+      if (f.size > 25 * 1024 * 1024) {
+        setMessage(`El archivo «${f.name}» supera el límite de entrada de 25 MiB.`);
+        return;
+      }
+    }
+    void task(async () => {
+      const dictionary = parseDictLines(terms);
+      const r = await call({
+        op: "quickObfuscate",
+        input,
+        dictionary,
+        profile,
+        nerMode,
+        enableOcr,
+        baseUrl,
+        font,
+      });
+      const nextPage = r.page!;
+      const label =
+        typeof input === "string"
+          ? "Texto pegado"
+          : Array.isArray(input)
+            ? `Expediente (${input.length} archivos)`
+            : input.name;
+      setPage(nextPage);
+      setPolicies(
+        r.quickPolicies ??
+          Object.fromEntries(
+            (nextPage.columns ?? []).map((p) => [p.key, p.suggested]),
+          ),
+      );
+      const chosenSheet =
+        nextPage.columns.find((p) => Object.hasOwn(nextPage.areas, p.sheet))
+          ?.sheet ??
+        nextPage.columns[0]?.sheet ??
+        (!nextPage.hasProse ? (nextPage.sheets[0] ?? "") : "");
+      setSheet(chosenSheet);
+      const occupied = chosenSheet
+        ? (areaFor(nextPage.areas, chosenSheet) ??
+          areaFor(nextPage.allAreas, chosenSheet))
+        : undefined;
+      setRange(
+        chosenSheet
+          ? occupied
+            ? initialRange(occupied).range
+            : "A1"
+          : "1-" + nextPage.total,
+      );
+      setHidden(false);
+      setName(label);
+      setPaste("");
+      setDict("");
+      setCopyVersion((v) => v + 1);
+      setMapCount(r.mapCount ?? 0);
+      setNumeric(r.hasNumericMap ?? false);
+      setRestore(false);
+      out(r.text);
+      stageTo(2);
+
+      if (r.bytes && typeof input !== "string") {
+        const outName =
+          nextPage.documents.length > 1
+            ? "expediente-ofuscado.zip"
+            : (() => {
+                const dot = label.lastIndexOf(".");
+                const base = dot > 0 ? label.slice(0, dot) : "documento";
+                return `${base}-ofuscado.${r.extension ?? nextPage.sourceExtension ?? "txt"}`;
+              })();
+        download(
+          new Blob([r.bytes], { type: r.mime ?? "application/octet-stream" }),
+          outName,
+        );
+      }
+
+      const profileName = profile.charAt(0).toUpperCase() + profile.slice(1);
+      setMessage(
+        `Ofuscación directa completada con perfil «${profileName}» (sin pantalla de mapeo). Guarda tu clave de equivalencias abajo si quieres restaurar la respuesta de la IA después.`,
+      );
+    });
+  }
+
   function addFiles(files: File[]) {
     for (const f of files) {
-      if (f.size > 8 * 1024 * 1024) {
-        setMessage(`El archivo «${f.name}» supera el límite de 8 MiB.`);
+      if (f.size > 25 * 1024 * 1024) {
+        setMessage(`El archivo «${f.name}» supera el límite de 25 MiB.`);
         return;
       }
     }
@@ -578,6 +675,10 @@ function App() {
               setPaste={setPaste}
               dict={dict}
               setDict={setDict}
+              profile={profile}
+              onProfileChange={handleProfileChange}
+              fastMode={fastMode}
+              setFastMode={setFastMode}
               nerMode={nerMode}
               setNerMode={setNerMode}
               enableOcr={enableOcr}
@@ -586,6 +687,7 @@ function App() {
               prepared={prepared}
               fontUrl={font}
               onLoad={load}
+              onQuickLoad={quickLoad}
               onPrepare={() =>
                 task(async () => {
                   await call({ op: "prepare", font });

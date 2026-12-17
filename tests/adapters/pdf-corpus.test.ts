@@ -33,8 +33,13 @@ beforeAll(async () => {
     res.writeHead(200, {'Content-Security-Policy':csp,'Content-Type':req.url === '/' ? 'text/html' : 'text/javascript'}).end(data)
   })
   await new Promise<void>(done => server.listen(0, '127.0.0.1', done))
-  const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
-  browser = await chromium.launch({executablePath:existsSync(edge) ? edge : undefined})
+  const browserPath = [
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].find(p => existsSync(p))
+  browser = await chromium.launch({executablePath: browserPath})
   page = await browser.newPage()
   await page.goto('http://127.0.0.1:' + (server.address() as AddressInfo).port)
 }, 90_000)

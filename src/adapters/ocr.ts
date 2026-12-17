@@ -1,9 +1,19 @@
 import type { PdfTextSpan } from "./types";
 
+export interface OcrImageBox {
+  start: number;
+  end: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface OcrResult {
   text: string;
   confidence: number;
   spans: PdfTextSpan[];
+  imageBoxes: OcrImageBox[];
 }
 
 let ocrWorkerPromise: Promise<import("tesseract.js").Worker> | null = null;
@@ -56,7 +66,7 @@ export async function terminateOcr() {
 
 /**
  * Run 100% offline OCR on a Blob / ImageData / Canvas using local Tesseract WASM + spa/eng models.
- * Converts pixel word bounding boxes into PDF coordinate space when pageHeight/scale are provided.
+ * Returns both PDF coordinate spans (bottom-up Y) and real image pixel boxes (top-down Y).
  */
 export async function recognizeImageOffline(
   image: Blob | File | OffscreenCanvas,
@@ -67,23 +77,26 @@ export async function recognizeImageOffline(
     pageHeight?: number;
     pixelWidth?: number;
     pixelHeight?: number;
+    coordinateSpace?: "pdf" | "image";
   },
 ): Promise<OcrResult> {
   const worker = await getOcrWorker(baseUrl);
   const res = await worker.recognize(image, {}, { text: true, blocks: true });
   const page = options?.page ?? 1;
+  const isImageSpace = options?.coordinateSpace === "image";
   const scaleX =
-    options?.pageWidth && options?.pixelWidth
+    !isImageSpace && options?.pageWidth && options?.pixelWidth
       ? options.pageWidth / options.pixelWidth
       : 1;
   const scaleY =
-    options?.pageHeight && options?.pixelHeight
+    !isImageSpace && options?.pageHeight && options?.pixelHeight
       ? options.pageHeight / options.pixelHeight
       : 1;
   const pageHeight = options?.pageHeight ?? options?.pixelHeight ?? 842;
 
   const linesOut: string[] = [];
   const spans: PdfTextSpan[] = [];
+  const imageBoxes: OcrImageBox[] = [];
   let cursor = 0;
 
   for (const block of res.data.blocks ?? []) {
@@ -94,10 +107,27 @@ export async function recognizeImageOffline(
           const w = line.words[i]!;
           const txt = w.text;
           if (!txt) continue;
-          if (i > 0) {
+          if (lineText.length > 0) {
             lineText += " ";
             cursor += 1;
           }
+          const pxX = Math.max(0, w.bbox.x0);
+          const pxY = Math.max(0, w.bbox.y0);
+          const pxWidth = Math.max(4, w.bbox.x1 - w.bbox.x0);
+          const pxHeight = Math.max(6, w.bbox.y1 - w.bbox.y0);
+          imageBoxes.push({
+            start: cursor,
+            end: cursor + txt.length,
+            x: pxX,
+            y: pxY,
+            width: options?.pixelWidth
+              ? Math.min(pxWidth, Math.max(4, options.pixelWidth - pxX))
+              : pxWidth,
+            height: options?.pixelHeight
+              ? Math.min(pxHeight, Math.max(6, options.pixelHeight - pxY))
+              : pxHeight,
+          });
+
           const x = w.bbox.x0 * scaleX;
           const width = Math.max(4, (w.bbox.x1 - w.bbox.x0) * scaleX);
           const height = Math.max(6, (w.bbox.y1 - w.bbox.y0) * scaleY);
@@ -129,5 +159,6 @@ export async function recognizeImageOffline(
     text,
     confidence: Math.round(res.data.confidence ?? 0),
     spans,
+    imageBoxes,
   };
 }

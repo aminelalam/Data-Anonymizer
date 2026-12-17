@@ -1,6 +1,7 @@
 import type { Decision, Finding, Selection } from "./core";
 import type { Block } from "./adapters/types";
 import type { ColumnAction, ColumnPlan } from "./core/column-review";
+import type { ObfuscationProfile } from "./core/profiles";
 import type { SheetArea } from "./core/sheet-area";
 import type { NerMode } from "./detectors/ner-provider";
 import type {
@@ -90,6 +91,16 @@ export type Command =
       baseUrl?: string;
     }
   | {
+      op: "quickObfuscate";
+      input: File | File[] | string;
+      dictionary: { category: string; aliases: string[] }[];
+      profile: ObfuscationProfile;
+      nerMode?: NerMode;
+      enableOcr?: boolean;
+      baseUrl?: string;
+      font?: string;
+    }
+  | {
       op: "addFiles";
       files: File[];
       enableOcr?: boolean;
@@ -151,6 +162,7 @@ export interface Reply {
   responseMap?: ResponsePair[];
   mapCount?: number;
   hasNumericMap?: boolean;
+  quickPolicies?: Record<string, ColumnAction>;
   bytes?: Uint8Array<ArrayBuffer>;
   mime?: string;
   extension?: string;

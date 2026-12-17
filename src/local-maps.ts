@@ -1,6 +1,16 @@
 import { isInteger, type ResponsePair } from "./core/response-map";
 
 const storeName = "mapas";
+const expiryStoreName = "expiracion";
+const dbName = "pliego-mapas";
+const dbVersion = 2;
+
+export const DAY_MS = 86_400_000;
+export const DEFAULT_TTL_DAYS = 7;
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+export const EXPIRED_MAP_ERROR =
+  "Este mapa temporal ha caducado y se ha eliminado automáticamente.";
+
 interface StoredMap {
   id: string;
   version: 1;
@@ -10,9 +20,47 @@ interface StoredMap {
   label?: string;
 }
 
+interface StoredExpiry {
+  id: string;
+  expiresAt: number;
+}
+
 export interface MapEntry {
   id: string;
   title: string;
+  expiresAt?: number;
+}
+
+export function computeExpiresAt(
+  ttlDays: number | null | undefined,
+  now = Date.now(),
+): number | undefined {
+  if (ttlDays == null || !Number.isFinite(ttlDays) || ttlDays <= 0) {
+    return undefined;
+  }
+  return now + ttlDays * DAY_MS;
+}
+
+export function isExpired(
+  expiresAt: number | null | undefined,
+  now = Date.now(),
+): boolean {
+  if (expiresAt == null || !Number.isFinite(expiresAt)) return false;
+  return expiresAt <= now;
+}
+
+export function formatRemainingTtl(
+  expiresAt: number | null | undefined,
+  now = Date.now(),
+): string | null {
+  if (expiresAt == null || !Number.isFinite(expiresAt)) return null;
+  const remainingMs = expiresAt - now;
+  if (remainingMs <= 0) return "Caducado (se eliminará automáticamente)";
+  if (remainingMs < DAY_MS) return "Caduca en menos de 24 h";
+  const days = Math.ceil(remainingMs / DAY_MS);
+  return days === 1
+    ? "Se borrará automáticamente en 1 día"
+    : `Se borrará automáticamente en ${days} días`;
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -30,9 +78,16 @@ function fromBase64(b64: string): Uint8Array<ArrayBuffer> {
 
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("pliego-mapas", 1);
-    request.onupgradeneeded = () =>
-      request.result.createObjectStore(storeName, { keyPath: "id" });
+    const request = indexedDB.open(dbName, dbVersion);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(storeName)) {
+        db.createObjectStore(storeName, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(expiryStoreName)) {
+        db.createObjectStore(expiryStoreName, { keyPath: "id" });
+      }
+    };
     request.onerror = () =>
       reject(
         Error("El navegador no ha podido abrir la base de mapas locales."),
@@ -45,31 +100,73 @@ function database(): Promise<IDBDatabase> {
   });
 }
 
-async function access<T>(
+async function withTx<T>(
+  stores: string | string[],
   mode: IDBTransactionMode,
-  action: (store: IDBObjectStore) => IDBRequest<T>,
+  work: (tx: IDBTransaction, setResult: (value: T) => void) => void,
   signal?: AbortSignal,
 ): Promise<T> {
   const db = await database();
   try {
     signal?.throwIfAborted();
     return await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(storeName, mode);
-      const cancel = () => tx.abort();
-      const request = action(tx.objectStore(storeName));
+      const tx = db.transaction(stores, mode);
+      let result!: T;
+      const cancel = () => {
+        try {
+          tx.abort();
+        } catch {
+          /* transaction already finished */
+        }
+      };
       signal?.addEventListener("abort", cancel, { once: true });
+      const cleanup = () => signal?.removeEventListener("abort", cancel);
       tx.oncomplete = () => {
-        signal?.removeEventListener("abort", cancel);
-        resolve(request.result);
+        cleanup();
+        resolve(result);
       };
       tx.onabort = () => {
-        signal?.removeEventListener("abort", cancel);
+        cleanup();
         reject(Error("La operación en la base local no se ha completado."));
       };
+      tx.onerror = () => {
+        cleanup();
+        reject(Error("La operación en la base local no se ha completado."));
+      };
+      work(tx, (value) => {
+        result = value;
+      });
     });
   } finally {
     db.close();
   }
+}
+
+async function readMapWithExpiry(id: string): Promise<{
+  data: StoredMap | undefined;
+  expiry: StoredExpiry | undefined;
+}> {
+  return withTx<{
+    data: StoredMap | undefined;
+    expiry: StoredExpiry | undefined;
+  }>([storeName, expiryStoreName], "readonly", (tx, setResult) => {
+    let data: StoredMap | undefined;
+    let expiry: StoredExpiry | undefined;
+    const mapReq = tx.objectStore(storeName).get(id) as IDBRequest<
+      StoredMap | undefined
+    >;
+    const expReq = tx.objectStore(expiryStoreName).get(id) as IDBRequest<
+      StoredExpiry | undefined
+    >;
+    mapReq.onsuccess = () => {
+      data = mapReq.result;
+      setResult({ data, expiry });
+    };
+    expReq.onsuccess = () => {
+      expiry = expReq.result;
+      setResult({ data, expiry });
+    };
+  });
 }
 
 async function derive(password: string, salt: Uint8Array<ArrayBuffer>) {
@@ -106,6 +203,7 @@ export async function saveMap(
   password: string,
   signal: AbortSignal,
   label?: string,
+  ttlDays: number | null = DEFAULT_TTL_DAYS,
 ) {
   if (!pairs.length)
     throw Error("Esta selección todavía no tiene equivalencias reversibles.");
@@ -124,23 +222,112 @@ export async function saveMap(
   const record: StoredMap = { id, version: 1, salt, iv, encrypted };
   const cleanLabel = label?.trim().slice(0, 80);
   if (cleanLabel) record.label = cleanLabel;
-  await access("readwrite", (s) => s.add(record), signal);
+  const expiresAt = computeExpiresAt(ttlDays);
+  await withTx<void>(
+    [storeName, expiryStoreName],
+    "readwrite",
+    (tx) => {
+      tx.objectStore(storeName).add(record);
+      if (expiresAt !== undefined) {
+        const expiry: StoredExpiry = { id, expiresAt };
+        tx.objectStore(expiryStoreName).put(expiry);
+      }
+    },
+    signal,
+  );
   return id;
 }
+export async function purgeExpiredMaps(now = Date.now()): Promise<number> {
+  return withTx<number>(
+    [storeName, expiryStoreName],
+    "readwrite",
+    (tx, setResult) => {
+      const mapStore = tx.objectStore(storeName);
+      const expiryStore = tx.objectStore(expiryStoreName);
+      const req = expiryStore.getAll() as IDBRequest<StoredExpiry[]>;
+      req.onsuccess = () => {
+        let purged = 0;
+        for (const row of req.result) {
+          if (isExpired(row.expiresAt, now)) {
+            mapStore.delete(row.id);
+            expiryStore.delete(row.id);
+            purged++;
+          }
+        }
+        setResult(purged);
+      };
+    },
+  );
+}
+export async function purgeAllMaps(): Promise<number> {
+  return withTx<number>(
+    [storeName, expiryStoreName],
+    "readwrite",
+    (tx, setResult) => {
+      const mapStore = tx.objectStore(storeName);
+      const expiryStore = tx.objectStore(expiryStoreName);
+      const countReq = mapStore.count();
+      countReq.onsuccess = () => {
+        setResult(countReq.result);
+        mapStore.clear();
+        expiryStore.clear();
+      };
+    },
+  );
+}
 export async function listMaps() {
-  const keys = await access("readonly", (s) => s.getAllKeys());
+  await purgeExpiredMaps();
+  const keys = await withTx<IDBValidKey[]>(
+    storeName,
+    "readonly",
+    (tx, setResult) => {
+      const req = tx.objectStore(storeName).getAllKeys();
+      req.onsuccess = () => setResult(req.result);
+    },
+  );
   return keys.map(String).sort().reverse();
 }
 export async function listMapEntries(): Promise<MapEntry[]> {
-  const rows = (await access("readonly", (s) => s.getAll())) as StoredMap[];
+  await purgeExpiredMaps();
+  const { rows, expiries } = await withTx<{
+    rows: StoredMap[];
+    expiries: StoredExpiry[];
+  }>([storeName, expiryStoreName], "readonly", (tx, setResult) => {
+    let rows: StoredMap[] = [];
+    let expiries: StoredExpiry[] = [];
+    const mapReq = tx.objectStore(storeName).getAll() as IDBRequest<
+      StoredMap[]
+    >;
+    const expReq = tx.objectStore(expiryStoreName).getAll() as IDBRequest<
+      StoredExpiry[]
+    >;
+    mapReq.onsuccess = () => {
+      rows = mapReq.result;
+      setResult({ rows, expiries });
+    };
+    expReq.onsuccess = () => {
+      expiries = expReq.result;
+      setResult({ rows, expiries });
+    };
+  });
+  const expiryById = new Map(expiries.map((e) => [e.id, e.expiresAt]));
   return rows
     .sort((a, b) => b.id.localeCompare(a.id))
-    .map((r) => ({ id: r.id, title: mapTitle(r.id, r.label) }));
+    .map((r) => {
+      const expiresAt = expiryById.get(r.id);
+      return {
+        id: r.id,
+        title: mapTitle(r.id, r.label),
+        ...(expiresAt !== undefined ? { expiresAt } : {}),
+      };
+    });
 }
 export async function exportEncryptedMap(id: string): Promise<string> {
-  const data: StoredMap | undefined = await access("readonly", (s) =>
-    s.get(id),
-  );
+  const { data, expiry } = await readMapWithExpiry(id);
+  if (expiry && isExpired(expiry.expiresAt)) {
+    await deleteMap(id);
+    throw Error(EXPIRED_MAP_ERROR);
+  }
   if (!data || data.version !== 1)
     throw Error("Este mapa ya no está disponible o tiene otro formato.");
   return JSON.stringify(
@@ -157,7 +344,18 @@ export async function exportEncryptedMap(id: string): Promise<string> {
     2,
   );
 }
-export async function importEncryptedMap(jsonText: string): Promise<string> {
+export async function importEncryptedMap(
+  jsonText: string,
+  ttlDays: number | null = DEFAULT_TTL_DAYS,
+): Promise<string> {
+  if (
+    jsonText.length > MAX_IMPORT_BYTES ||
+    new TextEncoder().encode(jsonText).byteLength > MAX_IMPORT_BYTES
+  ) {
+    throw Error(
+      "El archivo .pliegomap supera el tamaño máximo permitido (5 MB).",
+    );
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);
@@ -192,16 +390,27 @@ export async function importEncryptedMap(jsonText: string): Promise<string> {
   if (typeof obj.label === "string" && obj.label.trim()) {
     record.label = obj.label.trim().slice(0, 80);
   }
-  await access("readwrite", (s) => s.put(record));
+  const expiresAt = computeExpiresAt(ttlDays);
+  await withTx<void>([storeName, expiryStoreName], "readwrite", (tx) => {
+    tx.objectStore(storeName).put(record);
+    if (expiresAt !== undefined) {
+      const expiry: StoredExpiry = { id: record.id, expiresAt };
+      tx.objectStore(expiryStoreName).put(expiry);
+    } else {
+      tx.objectStore(expiryStoreName).delete(record.id);
+    }
+  });
   return record.id;
 }
 export async function unlockMap(
   id: string,
   password: string,
 ): Promise<ResponsePair[]> {
-  const data: StoredMap | undefined = await access("readonly", (s) =>
-    s.get(id),
-  );
+  const { data, expiry } = await readMapWithExpiry(id);
+  if (expiry && isExpired(expiry.expiresAt)) {
+    await deleteMap(id);
+    throw Error(EXPIRED_MAP_ERROR);
+  }
   if (!data || data.version !== 1)
     throw Error("Este mapa ya no está disponible o tiene otro formato.");
   try {
@@ -232,5 +441,8 @@ export async function unlockMap(
   }
 }
 export async function deleteMap(id: string) {
-  await access("readwrite", (s) => s.delete(id));
+  await withTx<void>([storeName, expiryStoreName], "readwrite", (tx) => {
+    tx.objectStore(storeName).delete(id);
+    tx.objectStore(expiryStoreName).delete(id);
+  });
 }

@@ -7,6 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "prepare:offline": "node scripts/prepare-offline-assets.mjs",
     "build": "tsc --noEmit && vite build && node scripts/notices.mjs",
+    "start": "node scripts/serve.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "vitest run",
     "e2e": "playwright test",

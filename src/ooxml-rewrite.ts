@@ -122,6 +122,91 @@ function sanitizeCoreProps(xml: string): string {
   );
 }
 
+function stripThumbnailFromParts(parts: Map<string, Uint8Array>): void {
+  let removed = false;
+  for (const key of [...parts.keys()]) {
+    if (/^docProps\/thumbnail\.(jpe?g|png)$/i.test(key)) {
+      parts.delete(key);
+      removed = true;
+    }
+  }
+  if (!removed) return;
+  if (parts.has("_rels/.rels")) {
+    const rels = decodeText(parts.get("_rels/.rels")!).replace(
+      /<Relationship\b[^>]*Target="[^"]*docProps\/thumbnail\.[^"]*"[^>]*\/?>/gi,
+      "",
+    );
+    parts.set("_rels/.rels", enc.encode(rels));
+  }
+  if (parts.has("[Content_Types].xml")) {
+    const ct = decodeText(parts.get("[Content_Types].xml")!).replace(
+      /<Override\b[^>]*PartName="\/docProps\/thumbnail\.[^"]*"[^>]*\/?>/gi,
+      "",
+    );
+    parts.set("[Content_Types].xml", enc.encode(ct));
+  }
+}
+
+function stripXlsmMacrosFromParts(parts: Map<string, Uint8Array>): boolean {
+  let stripped = false;
+  for (const key of [...parts.keys()]) {
+    if (
+      /^xl\/(vbaProject\.bin|vbaProjectSignature\.bin|vbaData\.xml|_rels\/vbaProject\.bin\.rels)$/i.test(
+        key,
+      ) ||
+      /^xl\/(macrosheets|activeX|ctrlProps)\//i.test(key)
+    ) {
+      parts.delete(key);
+      stripped = true;
+    }
+  }
+
+  if (parts.has("[Content_Types].xml")) {
+    const origCt = decodeText(parts.get("[Content_Types].xml")!);
+    let nextCt = origCt.replace(
+      /application\/vnd\.ms-excel\.sheet\.macroEnabled\.main\+xml/gi,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
+    );
+    nextCt = nextCt
+      .replace(
+        /<Override\b[^>]*PartName="\/xl\/(vbaProject\.bin|vbaProjectSignature\.bin|vbaData\.xml|(?:macrosheets|activeX|ctrlProps)\/[^"]*)"[^>]*\/?>/gi,
+        "",
+      )
+      .replace(
+        /<Default\b[^>]*ContentType="application\/vnd\.(?:ms-office\.vbaProject|ms-excel\.sheet\.binary\.macroEnabled)[^"]*"[^>]*\/?>/gi,
+        "",
+      );
+    if (nextCt !== origCt) {
+      parts.set("[Content_Types].xml", enc.encode(nextCt));
+      stripped = true;
+    }
+  }
+
+  if (parts.has("xl/_rels/workbook.xml.rels")) {
+    const origRels = decodeText(parts.get("xl/_rels/workbook.xml.rels")!);
+    const nextRels = origRels.replace(
+      /<Relationship\b[^>]*(?:vbaProject|macrosheet)[^>]*\/?>/gi,
+      "",
+    );
+    if (nextRels !== origRels) {
+      parts.set("xl/_rels/workbook.xml.rels", enc.encode(nextRels));
+      stripped = true;
+    }
+  }
+
+  return stripped;
+}
+
+/**
+ * Strip VBA macro binaries and macro content types from an .xlsm package,
+ * producing a clean macro-free .xlsx workbook.
+ */
+export function stripXlsmMacros(xlsxBytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  const parts = openPackage(xlsxBytes);
+  stripXlsmMacrosFromParts(parts);
+  return packParts(parts);
+}
+
 function packParts(parts: Map<string, Uint8Array>): Uint8Array<ArrayBuffer> {
   const obj: Record<string, Uint8Array> = Object.create(null);
   for (const [k, v] of parts) {
@@ -255,6 +340,10 @@ export function rewriteXlsxInPlace(
       );
     }
   }
+
+  // Strip VBA macros if input was an .xlsm workbook so exported output is a clean .xlsx.
+  stripXlsmMacrosFromParts(parts);
+  stripThumbnailFromParts(parts);
 
   // Sanitize document author/title metadata.
   if (parts.has("docProps/core.xml")) {
@@ -448,19 +537,21 @@ function parseLocaleNumber(value: string): number | undefined {
 }
 
 /**
- * Patch text across potentially fragmented XML text nodes (<t> or <w:t>) inside a container
- * (such as a Word paragraph <w:p> or Excel shared string <si>) while preserving
- * run-level formatting (<w:rPr> / <rPr>) of every run!
+ * Patch text across potentially fragmented XML text nodes (<t>, <w:t>, or <a:t>) inside a container
+ * (such as a Word paragraph <w:p>, DrawingML paragraph <a:p>, or Excel shared string <si>) while
+ * preserving run-level formatting (<w:rPr> / <a:rPr> / <rPr>) of every run!
  */
 function patchTextNodes(
   containerXml: string,
-  tagName: "t" | "w:t",
+  tagName: "t" | "w:t" | "a:t",
   transform: (fullText: string) => string,
 ): string {
   const pattern =
     tagName === "w:t"
       ? /<(w:t)\b([^>]*)>([\s\S]*?)<\/w:t>/g
-      : /<((?:[a-zA-Z_][\w.-]*:)?t)\b([^>]*)>([\s\S]*?)<\/\1>/g;
+      : tagName === "a:t"
+        ? /<(a:t)\b([^>]*)>([\s\S]*?)<\/a:t>/g
+        : /<((?:[a-zA-Z_][\w.-]*:)?t)\b([^>]*)>([\s\S]*?)<\/\1>/g;
 
   interface Segment {
     fullStart: number;
@@ -796,9 +887,394 @@ export function restoreDocxInPlace(
   };
 }
 
+export interface PptxTextContext {
+  partPath: string;
+  ordinal: number;
+  tableIndex?: number;
+  row?: number;
+  col?: number;
+  cellParagraphIndex?: number;
+  cellParagraphCount?: number;
+  isNotes?: boolean;
+  isChart?: boolean;
+  chartValueOrdinal?: number;
+}
+
+export interface RewritePptxOptions {
+  includeSecondaryParts?: boolean;
+  scaleFactor?: number;
+  redactedMedia?: ReadonlyMap<string, Uint8Array>;
+  rewriteEmbeddedXlsx?: (
+    embedPath: string,
+    originalXlsxBytes: Uint8Array,
+  ) => Uint8Array;
+}
+
+/**
+ * Find <a:p> elements (tracking <a:tbl>/<a:tr>/<a:tc> context matching src/adapters/pptx.ts IDs)
+ * and transform each paragraph's text while keeping run-level <a:rPr> formatting intact.
+ */
+function patchDrawingXmlPart(
+  xml: string,
+  partPath: string,
+  transformParagraph: (text: string, ctx: PptxTextContext) => string,
+  flags?: { isNotes?: boolean; isChart?: boolean },
+): string {
+  interface ParaSpan {
+    start: number;
+    end: number;
+    ordinal: number;
+    tableIndex?: number;
+    row?: number;
+    col?: number;
+    cellKey?: string;
+    cellParagraphIndex?: number;
+  }
+
+  const spans: ParaSpan[] = [];
+  const cellCounts = new Map<string, number>();
+  const tagRe = /<\/?a:(?:p|tbl|tr|tc)(?=[\s/>])[^>]*>/g;
+  const tables: Array<{ index: number; row: number; col: number }> = [];
+  let tableCount = 0;
+  let ordinal = 0;
+  let pDepth = 0;
+  let outerStart = -1;
+  let inTc = 0;
+
+  for (const m of xml.matchAll(tagRe)) {
+    const token = m[0];
+    const isClose = token.startsWith("</");
+    const isSelfClose = token.endsWith("/>");
+    const nameMatch = /^<\/?a:(p|tbl|tr|tc)/.exec(token);
+    if (!nameMatch) continue;
+    const tag = nameMatch[1]!;
+
+    if (pDepth === 0) {
+      if (tag === "tbl" && !isSelfClose) {
+        if (!isClose) tables.push({ index: ++tableCount, row: 0, col: 0 });
+        else tables.pop();
+        continue;
+      }
+      if (tag === "tr" && !isSelfClose) {
+        const t = tables.at(-1);
+        if (!isClose && t) {
+          t.row++;
+          t.col = 0;
+        }
+        continue;
+      }
+      if (tag === "tc" && !isSelfClose) {
+        const t = tables.at(-1);
+        if (!isClose && t) {
+          t.col++;
+          inTc++;
+        } else if (isClose && inTc > 0) {
+          inTc--;
+        }
+        continue;
+      }
+    }
+
+    if (tag === "p") {
+      if (isSelfClose) {
+        if (pDepth === 0 && inTc === 0) ordinal++;
+        continue;
+      }
+      if (!isClose) {
+        if (pDepth === 0) outerStart = m.index!;
+        pDepth++;
+      } else {
+        pDepth--;
+        if (pDepth === 0 && outerStart >= 0) {
+          const end = m.index! + token.length;
+          const t = inTc > 0 ? tables.at(-1) : undefined;
+          const paraOrdinal = t ? 0 : ++ordinal;
+          const cellKey = t ? `${t.index}:${t.row}:${t.col}` : undefined;
+          const cellParagraphIndex = cellKey
+            ? (cellCounts.get(cellKey) ?? 0)
+            : undefined;
+          if (cellKey !== undefined) {
+            cellCounts.set(cellKey, (cellCounts.get(cellKey) ?? 0) + 1);
+          }
+          spans.push({
+            start: outerStart,
+            end,
+            ordinal: paraOrdinal,
+            tableIndex: t?.index,
+            row: t?.row,
+            col: t?.col,
+            cellKey,
+            cellParagraphIndex,
+          });
+          outerStart = -1;
+        }
+      }
+    }
+  }
+
+  const edits: Array<{ start: number; end: number; replacement: string }> = [];
+  for (const sp of spans) {
+    const paraXml = xml.slice(sp.start, sp.end);
+    const ctx: PptxTextContext = {
+      partPath,
+      ordinal: sp.ordinal,
+      tableIndex: sp.tableIndex,
+      row: sp.row,
+      col: sp.col,
+      cellParagraphIndex: sp.cellParagraphIndex,
+      cellParagraphCount: sp.cellKey ? cellCounts.get(sp.cellKey) : undefined,
+      isNotes: flags?.isNotes,
+      isChart: flags?.isChart,
+    };
+    const patched = patchTextNodes(paraXml, "a:t", (txt) =>
+      transformParagraph(txt, ctx),
+    );
+    if (patched !== paraXml) {
+      edits.push({ start: sp.start, end: sp.end, replacement: patched });
+    }
+  }
+
+  if (!edits.length) return xml;
+  let result = xml;
+  for (let i = edits.length - 1; i >= 0; i--) {
+    const e = edits[i]!;
+    result = result.slice(0, e.start) + e.replacement + result.slice(e.end);
+  }
+  return result;
+}
+
+function isPercentFormatCode(cacheXml: string): boolean {
+  const fmtMatch = /<c:formatCode\b[^>]*>([\s\S]*?)<\/c:formatCode>/i.exec(
+    cacheXml,
+  );
+  if (!fmtMatch) return false;
+  const cleaned = decodeXmlEntities(fmtMatch[1]!).replace(/"[^"]*"/g, "");
+  return cleaned.includes("%");
+}
+
+/**
+ * Rewrite a .pptx presentation in-place preserving slide layout, themes, animations,
+ * shapes, run formatting (<a:rPr>), and tables.
+ * - Rewrites <a:t> in slides (paragraphs and <a:tbl> cells) and notesSlides (emptying notes unless included).
+ * - Scales non-percentage numeric <c:numCache> values in ppt/charts/ when scaleFactor is given.
+ * - Optionally rewrites ppt/embeddings/*.xlsx and swaps ppt/media/* with redacted image bytes.
+ * - Cleans docProps/core.xml and removes docProps/thumbnail.* to avoid visual PII leaks.
+ */
+export function rewritePptxInPlace(
+  originalBytes: Uint8Array,
+  resolveText: (text: string, ctx: PptxTextContext) => string,
+  options?: RewritePptxOptions,
+): Uint8Array<ArrayBuffer> {
+  const parts = openPackage(originalBytes);
+  const hasSlides = [...parts.keys()].some((k) =>
+    /^ppt\/slides\/slide\d+\.xml$/i.test(k),
+  );
+  if (!parts.has("ppt/presentation.xml") && !hasSlides) {
+    throw new ImportError(
+      "El paquete no contiene una presentación PPTX compatible.",
+    );
+  }
+
+  const validScale =
+    options?.scaleFactor !== undefined &&
+    Number.isFinite(options.scaleFactor) &&
+    options.scaleFactor > 0
+      ? options.scaleFactor
+      : undefined;
+
+  for (const key of [...parts.keys()]) {
+    if (/^ppt\/slides\/slide\d+\.xml$/i.test(key)) {
+      const xml = decodeText(parts.get(key)!);
+      const patched = patchDrawingXmlPart(xml, key, (text, ctx) =>
+        resolveText(text, ctx),
+      );
+      parts.set(key, enc.encode(patched));
+    } else if (/^ppt\/notesSlides\/notesSlide\d+\.xml$/i.test(key)) {
+      const xml = decodeText(parts.get(key)!);
+      const patched = patchDrawingXmlPart(
+        xml,
+        key,
+        (text, ctx) =>
+          options?.includeSecondaryParts ? resolveText(text, ctx) : "",
+        { isNotes: true },
+      );
+      parts.set(key, enc.encode(patched));
+    } else if (/^ppt\/charts\/chart\d+\.xml$/i.test(key)) {
+      let xml = decodeText(parts.get(key)!);
+      xml = patchDrawingXmlPart(
+        xml,
+        key,
+        (text, ctx) => resolveText(text, ctx),
+        { isChart: true },
+      );
+
+      let chartValOrdinal = 0;
+      xml = xml.replace(
+        /<c:(strCache|numCache)\b[^>]*>[\s\S]*?<\/c:\1>/g,
+        (cacheBlock, kind: string) => {
+          const percent = kind === "numCache" && isPercentFormatCode(cacheBlock);
+          return cacheBlock.replace(
+            /(<c:v\b[^>]*>)([\s\S]*?)(<\/c:v>)/g,
+            (_, open: string, body: string, close: string) => {
+              chartValOrdinal++;
+              const decoded = decodeXmlEntities(body);
+              if (kind === "numCache" && validScale && !percent) {
+                const n = Number(decoded.trim());
+                if (Number.isFinite(n)) {
+                  const scaled = Number((n * validScale).toFixed(2));
+                  return `${open}${scaled}${close}`;
+                }
+              }
+              const next = resolveText(decoded, {
+                partPath: key,
+                ordinal: 0,
+                isChart: true,
+                chartValueOrdinal: chartValOrdinal,
+              });
+              return `${open}${escapeXml(next)}${close}`;
+            },
+          );
+        },
+      );
+      parts.set(key, enc.encode(xml));
+    } else if (
+      /^ppt\/embeddings\/[^/]+\.xlsx$/i.test(key) &&
+      options?.rewriteEmbeddedXlsx
+    ) {
+      parts.set(key, options.rewriteEmbeddedXlsx(key, parts.get(key)!));
+    } else if (/^ppt\/comments\/comment\d*\.xml$/i.test(key)) {
+      parts.set(
+        key,
+        enc.encode(
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<p:cmLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>',
+        ),
+      );
+    }
+  }
+
+  if (options?.redactedMedia) {
+    for (const [mediaPath, mediaBytes] of options.redactedMedia) {
+      if (parts.has(mediaPath)) {
+        const copy = new Uint8Array(mediaBytes.byteLength);
+        copy.set(mediaBytes);
+        parts.set(mediaPath, copy);
+      }
+    }
+  }
+
+  if (parts.has("docProps/core.xml")) {
+    parts.set(
+      "docProps/core.xml",
+      enc.encode(sanitizeCoreProps(decodeText(parts.get("docProps/core.xml")!))),
+    );
+  }
+  stripThumbnailFromParts(parts);
+
+  return packParts(parts);
+}
+
+/**
+ * Restore tags and substituted/scaled numbers in-place inside ANY .pptx presentation
+ * (slides, tables, notesSlides, charts, and embedded ppt/embeddings/*.xlsx workbooks).
+ */
+export function restorePptxInPlace(
+  pptxBytes: Uint8Array,
+  map: ReadonlyMap<string, string>,
+  numeric = true,
+): RestoreFileResult {
+  const parts = openPackage(pptxBytes);
+  const hasSlides = [...parts.keys()].some((k) =>
+    /^ppt\/slides\/slide\d+\.xml$/i.test(k),
+  );
+  if (!parts.has("ppt/presentation.xml") && !hasSlides) {
+    throw new ImportError(
+      "El paquete no contiene una presentación PPTX compatible.",
+    );
+  }
+
+  const unknownSet = new Set<string>();
+  let replacements = 0;
+
+  const scaleFactorRaw = map.get("__SCALE_FACTOR__");
+  const scaleFactor =
+    scaleFactorRaw &&
+    Number(scaleFactorRaw) > 0 &&
+    Number.isFinite(Number(scaleFactorRaw))
+      ? Number(scaleFactorRaw)
+      : undefined;
+
+  const restoreStr = (input: string): string => {
+    const r = restoreResponse(input, map, numeric);
+    for (const u of r.unknown) unknownSet.add(u);
+    if (r.text !== input) replacements++;
+    return r.text;
+  };
+
+  for (const [key, bytes] of [...parts.entries()]) {
+    if (
+      /^ppt\/(slides\/slide\d+|notesSlides\/notesSlide\d+)\.xml$/i.test(key)
+    ) {
+      const xml = decodeText(bytes);
+      const patched = patchDrawingXmlPart(xml, key, (t) => restoreStr(t));
+      parts.set(key, enc.encode(patched));
+    } else if (/^ppt\/charts\/chart\d+\.xml$/i.test(key)) {
+      let xml = decodeText(bytes);
+      xml = patchDrawingXmlPart(xml, key, (t) => restoreStr(t));
+      xml = xml.replace(
+        /<c:(strCache|numCache)\b[^>]*>[\s\S]*?<\/c:\1>/g,
+        (cacheBlock, kind: string) => {
+          const percent = kind === "numCache" && isPercentFormatCode(cacheBlock);
+          return cacheBlock.replace(
+            /(<c:v\b[^>]*>)([\s\S]*?)(<\/c:v>)/g,
+            (_, open: string, body: string, close: string) => {
+              const decoded = decodeXmlEntities(body);
+              if (kind === "strCache") {
+                return `${open}${escapeXml(restoreStr(decoded))}${close}`;
+              }
+              if (!numeric) return `${open}${body}${close}`;
+              const raw = decoded.trim();
+              const numVal = Number(raw);
+              const mapped =
+                map.get(raw) ??
+                (Number.isFinite(numVal) ? map.get(String(numVal)) : undefined);
+              if (mapped !== undefined) {
+                const parsed = parseLocaleNumber(mapped);
+                if (parsed !== undefined) {
+                  replacements++;
+                  return `${open}${parsed}${close}`;
+                }
+              } else if (scaleFactor && !percent && Number.isFinite(numVal)) {
+                const unscaled = Number((numVal / scaleFactor).toFixed(2));
+                replacements++;
+                return `${open}${unscaled}${close}`;
+              }
+              return `${open}${body}${close}`;
+            },
+          );
+        },
+      );
+      parts.set(key, enc.encode(xml));
+    } else if (/^ppt\/embeddings\/[^/]+\.xlsx$/i.test(key)) {
+      const res = restoreXlsxInPlace(bytes, map, numeric);
+      parts.set(key, res.bytes);
+      replacements += res.replacements;
+      for (const u of res.unknown) unknownSet.add(u);
+    }
+  }
+
+  return {
+    bytes: packParts(parts),
+    mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    extension: "pptx",
+    replacements,
+    unknown: [...unknownSet],
+  };
+}
+
 /**
  * Unified document restoration entry point for ANY supported file returned by an AI
- * (.xlsx, .docx, .pdf, .csv, .tsv, .txt, .md, .json).
+ * (.xlsx, .xlsm, .docx, .pptx, .pdf, .csv, .tsv, .txt, .md, .json).
  */
 export async function restoreDocumentFile(
   file: File,
@@ -808,8 +1284,10 @@ export async function restoreDocumentFile(
 ): Promise<RestoreFileResult> {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (ext === "xlsx") return restoreXlsxInPlace(bytes, map, numeric);
+  if (ext === "xlsx" || ext === "xlsm")
+    return restoreXlsxInPlace(bytes, map, numeric);
   if (ext === "docx") return restoreDocxInPlace(bytes, map, numeric);
+  if (ext === "pptx") return restorePptxInPlace(bytes, map, numeric);
   if (ext === "pdf") {
     if (!fontUrl)
       throw new ImportError("Fuente PDF local no disponible para restaurar.");
@@ -838,7 +1316,7 @@ export async function restoreDocumentFile(
     };
   }
   throw new ImportError(
-    "Formato no admitido para restaurar documento. Usa XLSX, DOCX, PDF, CSV, TSV, TXT, MD o JSON.",
+    "Formato no admitido para restaurar documento. Usa XLSX, DOCX, PPTX, PDF, CSV, TSV, TXT, MD o JSON.",
   );
 }
 

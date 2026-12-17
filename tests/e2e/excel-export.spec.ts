@@ -28,6 +28,7 @@ test("descarga sin red el rango validado con celdas exactas, vacíos y números"
   source.Props = { Author: "AUTOR_DE_ORIGEN" };
   await page.setViewportSize({ width: 390, height: 840 });
   await page.goto("/");
+  await page.getByText("Más opciones").click();
   await page.getByRole("button", { name: "Preparar recursos" }).click();
   await expect(
     page.getByRole("button", { name: "Recursos preparados" }),
@@ -40,7 +41,7 @@ test("descarga sin red el rango validado con celdas exactas, vacíos y números"
     buffer: XLSX.write(source, { type: "buffer", bookType: "xlsx" }),
   });
   const action = page.getByLabel("Acción para Descripción");
-  await action.selectOption({ label: "Conservar exactamente como está" });
+  await action.selectOption({ label: "Dejar exactamente como está" });
   await expect(action).toHaveAccessibleDescription(
     /incluidos nombres, correos/,
   );

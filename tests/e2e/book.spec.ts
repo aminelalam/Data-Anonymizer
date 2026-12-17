@@ -6,14 +6,14 @@ test("libro completo, cuatro menciones y copia exacta de la segunda hoja", async
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  await page.getByText("Diccionario del caso", { exact: true }).click();
+  await page.getByText("Más opciones").click();
   await page
-    .getByPlaceholder("CLIENTE|Taller Lumbre|Lumbre")
+    .getByLabel("Nombres que siempre hay que ocultar")
     .fill("PERSONA|Nila Bruma");
   await page
     .locator("input[type=file]")
     .setInputFiles("tests/fixtures/documentos/aceptacion/libro.xlsx");
-  await page.getByRole("heading", { name: "Revisar contenido" }).waitFor();
+  await page.getByRole("heading", { name: "Revisa lo que verá la IA" }).waitFor();
   await page
     .getByRole("button", { name: /Revisar celda por celda|Revisión detallada/ })
     .click();

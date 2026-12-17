@@ -7,7 +7,7 @@ import * as XLSX from "xlsx";
 const caso = (rel: string) => resolve("tests/dataset/casos", rel);
 
 test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauración y NER", () => {
-  test("Stage 0 tab 'Restaurar desde IA' visible en primer plano restaura XLSX modificado con .pliegomap", async ({
+  test("«Restaurar datos», en la cabecera, restaura un XLSX modificado con .pliegomap", async ({
     page,
   }) => {
     await page.goto("/");
@@ -18,12 +18,12 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
 
     const dlObf = page.waitForEvent("download");
     await page
-      .getByRole("button", { name: "Descargar Excel original ofuscado (.xlsx)" })
+      .getByRole("button", { name: "Descargar Excel ofuscado (.xlsx)" })
       .click();
     const obfBytes = await readFile((await (await dlObf).path())!);
 
     await page
-      .getByRole("button", { name: "Guardar mapa de esta selección" })
+      .getByRole("button", { name: "Guardar el mapa" })
       .click();
     const pwd = "PasswordDataset2026";
     await page.getByLabel("Contraseña del nuevo mapa").fill(pwd);
@@ -44,11 +44,11 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     obfBook.Sheets["Nóminas 2026"]!["!ref"] = "A1:F4";
     const aiBuf = XLSX.write(obfBook, { type: "buffer", bookType: "xlsx" });
 
-    // Close and use top-level 'Restaurar desde IA' tab directly!
+    // Close and restore from the header switch
     await page.getByRole("button", { name: "Cerrar caso" }).click();
-    await page.getByRole("button", { name: "Restaurar desde IA" }).click();
+    await page.getByRole("button", { name: "Restaurar datos" }).click();
     await expect(
-      page.getByRole("heading", { name: "Restaurar documento o respuesta de la IA" }),
+      page.getByRole("heading", { name: "Recupera los datos reales" }),
     ).toBeVisible();
 
     await page
@@ -96,16 +96,15 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
 
     const dlPdf = page.waitForEvent("download");
     await page
-      .getByRole("button", { name: "Descargar PDF original ofuscado (.pdf)" })
+      .getByRole("button", { name: "Descargar PDF ofuscado (.pdf)" })
       .click();
     const pdfFile = await dlPdf;
     expect(pdfFile.suggestedFilename()).toBe("03-finanzas-factura-ofuscado.pdf");
     const pdfBytes = await readFile((await pdfFile.path())!);
     expect(pdfBytes.subarray(0, 5).toString()).toBe("%PDF-");
 
-    // Restore that exact obfuscated PDF in-place via Restaurar respuesta -> Insertar documento
+    // Restore that exact obfuscated PDF in-place via Restaurar respuesta
     await page.getByRole("button", { name: "Restaurar respuesta" }).click();
-    await page.getByRole("tab", { name: /Insertar documento/ }).click();
     await page
       .getByLabel("Documento modificado para restaurar")
       .setInputFiles({
@@ -150,7 +149,7 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
       .locator("input[type=file]")
       .setInputFiles(caso("04-ticket-imagen.png"));
     await expect(
-      page.getByRole("heading", { name: "Revisar contenido" }),
+      page.getByRole("heading", { name: "Revisa lo que verá la IA" }),
     ).toBeVisible({ timeout: 45_000 });
     const pngText = await page.locator(".passage textarea").first().inputValue();
     expect(pngText).toContain("A46103834");
@@ -163,7 +162,7 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
       .locator("input[type=file]")
       .setInputFiles(caso("04-escaneado-factura.pdf"));
     await expect(
-      page.getByRole("heading", { name: "Revisar contenido" }),
+      page.getByRole("heading", { name: "Revisa lo que verá la IA" }),
     ).toBeVisible({ timeout: 45_000 });
     const pdfOcrText = await page.locator(".passage textarea").first().inputValue();
     expect(pdfOcrText).toContain("A46103834");
@@ -182,9 +181,10 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     await page.goto("/");
     const expectedOrigin = new URL(page.url()).origin;
 
-    await page.getByRole("button", { name: "Texto pegado" }).click();
+    await page.getByRole("button", { name: "Pegar texto" }).click();
+    await page.getByText("Más opciones").click();
     await page
-      .getByLabel("Modo de detección NER")
+      .getByLabel("Cómo buscar nombres y empresas")
       .selectOption("onnx");
     await page
       .getByLabel("Texto para analizar")
@@ -254,10 +254,10 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Probar con incidencias" }).click();
+    await page.getByRole("button", { name: "una lista de incidencias" }).click();
     await expect(
       page.locator('option[value="keep"]').first(),
-    ).toHaveText("Conservar valor (solo sustituye patrones detectados)");
+    ).toHaveText("Dejar, salvo datos sensibles");
     const shadow = await page
       .locator(".guide-submit")
       .evaluate((el) => getComputedStyle(el).boxShadow);
@@ -279,8 +279,9 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     await page.goto("/");
     const expectedOrigin = new URL(page.url()).origin;
 
-    await page.getByRole("button", { name: "Texto pegado" }).click();
-    await page.getByLabel("Modo de detección NER").selectOption("onnx");
+    await page.getByRole("button", { name: "Pegar texto" }).click();
+    await page.getByText("Más opciones").click();
+    await page.getByLabel("Cómo buscar nombres y empresas").selectOption("onnx");
     await page
       .getByLabel("Texto para analizar")
       .fill(
@@ -309,12 +310,12 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     const salSelect = page.getByLabel("Acción para Salario Bruto");
     await expect(salSelect).toHaveValue("keep");
     await salSelect.selectOption("scale");
-    await expect(page.locator(".guide-submit")).toContainText("escaladas");
+    await expect(page.locator(".guide-submit")).toContainText("1 escalada");
 
     await page.getByRole("button", { name: "Ver tabla preparada" }).click();
     const dlObf = page.waitForEvent("download");
     await page
-      .getByRole("button", { name: "Descargar Excel original ofuscado (.xlsx)" })
+      .getByRole("button", { name: "Descargar Excel ofuscado (.xlsx)" })
       .click();
     const obfBytes = await readFile((await (await dlObf).path())!);
     const obfBook = XLSX.read(obfBytes, { type: "buffer", cellFormula: true });
@@ -326,9 +327,8 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     expect(d2 / d3).toBeCloseTo(42500.5 / 38000, 3);
     expect(obfBook.Sheets["Nóminas 2026"]!["D4"].f).toBe("SUM(D2:D3)");
 
-    // Restore via Restaurar respuesta -> Insertar documento
+    // Restore via Restaurar respuesta
     await page.getByRole("button", { name: "Restaurar respuesta" }).click();
-    await page.getByRole("tab", { name: /Insertar documento/ }).click();
     await page
       .getByLabel("Documento modificado para restaurar")
       .setInputFiles({
@@ -357,10 +357,10 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     page,
   }) => {
     await page.goto("/");
-    await page.getByLabel("Nivel de ofuscación").selectOption("medio");
     await page
-      .getByRole("checkbox", { name: /Modo rápido en 1 clic/i })
+      .getByRole("radio", { name: /ir directo/ })
       .check();
+    await page.getByRole("radio", { name: /Equilibrado/ }).check();
 
     const dlPromise = page.waitForEvent("download");
     await page.locator("input[type=file]").setInputFiles(caso("01-rrhh-nominas.xlsx"));
@@ -368,8 +368,8 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     expect(dl.suggestedFilename()).toMatch(/-ofuscado\.xlsx$/);
 
     // Landed straight on Stage 2 (Resultado) without ever entering ColumnReview
-    await expect(page.getByRole("heading", { level: 1, name: "Resultado" })).toBeVisible();
-    await expect(page.getByText(/Ofuscación directa completada/)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Tu copia está lista" })).toBeVisible();
+    await expect(page.getByText(/Datos ocultos sin revisión previa/)).toBeVisible();
 
     const obfBytes = await readFile((await dl.path())!);
     const obfBook = XLSX.read(obfBytes, { type: "buffer", cellFormula: true });
@@ -380,15 +380,15 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     expect(d2 / d3).toBeCloseTo(42500.5 / 38000, 3);
 
     // Verify TTL selector is present when saving map
-    await page.getByRole("button", { name: "Guardar mapa de esta selección" }).click();
-    await page.getByLabel("Caducidad en este navegador").selectOption("3");
+    await page.getByRole("button", { name: "Guardar el mapa" }).click();
+    await page.getByLabel("Cuánto tiempo guardarlo en este navegador").selectOption("3");
     await page.getByLabel("Contraseña del nuevo mapa").fill("FastFlowTtl2026");
     await page.getByRole("button", { name: "Guardar mapa cifrado" }).click();
     await expect(page.getByText(/Mapa guardado ·/)).toBeVisible();
 
     // A map holding scaled amounts must reopen in a later session and restore the book
     await page.getByRole("button", { name: "Cerrar caso" }).click();
-    await page.getByRole("button", { name: "Restaurar desde IA" }).click();
+    await page.getByRole("button", { name: "Restaurar datos" }).click();
     await page
       .getByLabel("Contraseña del mapa", { exact: true })
       .fill("FastFlowTtl2026");
@@ -447,7 +447,7 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
 
     await page.goto("/");
     await page
-      .getByRole("checkbox", { name: /Modo rápido en 1 clic/i })
+      .getByRole("radio", { name: /ir directo/ })
       .check();
     const dlObf = page.waitForEvent("download");
     await page.locator("input[type=file]").setInputFiles({
@@ -466,9 +466,8 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     expect(obfSlide).toContain("[DNI_1]");
     expect(obfSlide).toContain("[CORREO_1]");
 
-    // Restore PPTX in-place via Restaurar respuesta -> Insertar documento
+    // Restore PPTX in-place via Restaurar respuesta
     await page.getByRole("button", { name: "Restaurar respuesta" }).click();
-    await page.getByRole("tab", { name: /Insertar documento/ }).click();
     await page
       .getByLabel("Documento modificado para restaurar")
       .setInputFiles({
@@ -509,7 +508,7 @@ test.describe("Dataset integral E2E · OCR, PDF in-place, Multi-doc, Restauraci�
     const origPng = await readFile(caso("04-ticket-imagen.png"));
     await page.goto("/");
     await page
-      .getByRole("checkbox", { name: /Modo rápido en 1 clic/i })
+      .getByRole("radio", { name: /ir directo/ })
       .check();
 
     const dlPromise = page.waitForEvent("download");

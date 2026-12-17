@@ -30,7 +30,7 @@ for (const width of [390, 1200]) {
           ),
         });
       await expect(
-        page.getByRole("heading", { name: "¿Qué necesita ver la IA?" }),
+        page.getByRole("heading", { name: "Revisa lo que verá la IA" }),
       ).toBeVisible();
       await expect(page.locator(".column-choice")).toHaveCount(6);
       await expect(page.getByLabel("Acción para Descripción")).toHaveValue(

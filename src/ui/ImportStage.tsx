@@ -1,512 +1,319 @@
 import { useRef, useState } from "react";
-import {
-  PROFILES,
-  type ObfuscationProfile,
-} from "../core/profiles";
+import type { ObfuscationProfile } from "../core/profiles";
 import type { NerMode } from "../detectors/ner-provider";
-import {
-  IconArrowRight,
-  IconCheck,
-  IconChevronDown,
-  IconFile,
-  IconKey,
-  IconOffline,
-  IconRestore,
-  IconShieldCheck,
-  IconTable,
-  IconText,
-  IconUploadDoc,
-} from "./Icons";
-import { MapLibrary } from "./MapLibrary";
+import { IconCheck, IconChevronDown, IconUploadDoc } from "./Icons";
 
-const EXAMPLE_TEXT =
+/** Extensiones que se pueden abrir, tanto al empezar como al añadir archivos. */
+export const ACCEPTED_FILES =
+  ".txt,.csv,.tsv,.md,.json,.xlsx,.xlsm,.pptx,.pdf,.eml,.docx,.png,.jpg,.jpeg,.webp";
+
+const EXAMPLE_AMOUNTS =
   "Cliente\tPosición\tImporte EUR\tObservación\nTaller Lumbre\tFacturado\t1200\tIncluye ajuste de 200\nTaller Lumbre\tRegistrado\t1000\tAjuste pendiente de registrar";
 
-const FORMATS = [
-  "XLSX / XLSM",
-  "DOCX",
-  "PPTX",
-  "PDF",
-  "EML",
-  "CSV / TSV",
-  "TXT / MD",
-  "JSON",
-  "PNG / JPG",
+const EXAMPLE_TICKETS = [
+  "Ticket\tEstado\tSegundos\tSistema\tCorreo\tDescripción",
+  "INC8000001\tCerrado\t375\tAPP_DEMO_CALIDAD\tcontacto@example.invalid\tProyecto ficticio del cliente",
+  "INC8000001\tCerrado\t225\tAPP_DEMO_CALIDAD\tcontacto@example.invalid\tSegunda intervención",
+].join("\n");
+
+export const LEVELS: {
+  id: ObfuscationProfile;
+  name: string;
+  hint: string;
+}[] = [
+  {
+    id: "micro",
+    name: "Lo justo",
+    hint: "Busca DNI, cuentas, tarjetas, correos, teléfonos y contraseñas. Deja los importes y las fechas.",
+  },
+  {
+    id: "medio",
+    name: "Equilibrado",
+    hint: "También busca nombres y empresas, y cambia los importes sin alterar sus proporciones.",
+  },
+  {
+    id: "macro",
+    name: "Máximo",
+    hint: "Busca nombres con un modelo de IA en tu equipo y deja las fechas solo en el año. Tarda más.",
+  },
 ];
 
-const MODE_TABS = [
-  { id: "Archivo", icon: IconFile },
-  { id: "Texto pegado", icon: IconText },
-  { id: "Restaurar desde IA", icon: IconRestore },
-] as const;
-
 export function ImportStage({
-  tab,
-  setTab,
+  source,
+  setSource,
   paste,
   setPaste,
   dict,
   setDict,
   profile,
   onProfileChange,
-  fastMode,
-  setFastMode,
+  direct,
+  setDirect,
   nerMode,
   setNerMode,
   enableOcr,
   setEnableOcr,
   busy,
   prepared,
-  fontUrl,
   onLoad,
   onQuickLoad,
   onPrepare,
 }: {
-  tab: string;
-  setTab: (t: string) => void;
+  source: "file" | "text";
+  setSource: (s: "file" | "text") => void;
   paste: string;
   setPaste: (v: string) => void;
   dict: string;
   setDict: (v: string) => void;
   profile: ObfuscationProfile;
   onProfileChange: (p: ObfuscationProfile) => void;
-  fastMode: boolean;
-  setFastMode: (v: boolean) => void;
+  direct: boolean;
+  setDirect: (v: boolean) => void;
   nerMode: NerMode;
   setNerMode: (m: NerMode) => void;
   enableOcr: boolean;
   setEnableOcr: (v: boolean) => void;
   busy: boolean;
   prepared: boolean;
-  fontUrl: string;
   onLoad: (input: File | File[] | string, terms?: string) => void;
   onQuickLoad: (input: File | File[] | string, terms?: string) => void;
   onPrepare: () => void;
 }) {
   const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const nextPickQuickRef = useRef(false);
+  const open = direct ? onQuickLoad : onLoad;
+
+  function openFiles(list: FileList | null) {
+    const files = Array.from(list ?? []);
+    if (!busy && files.length) open(files.length === 1 ? files[0]! : files);
+  }
 
   return (
-    <div className="layout">
-      <section className="panel">
-        <div className="tabs" role="group" aria-label="Modo de trabajo">
-          {MODE_TABS.map(({ id, icon: TabIcon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={tab === id}
-              disabled={busy}
-              className={tab === id ? "active" : ""}
-              onClick={() => setTab(id)}
-            >
-              <TabIcon size={15} />
-              <span>{id}</span>
-            </button>
-          ))}
+    <>
+      <section
+        className={"card intake" + (drag ? " over" : "")}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDrag(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+            setDrag(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          openFiles(e.dataTransfer.files);
+        }}
+      >
+        <div className="switch" role="group" aria-label="Qué vas a ocultar">
+          <button
+            type="button"
+            aria-pressed={source === "file"}
+            onClick={() => setSource("file")}
+          >
+            Un documento
+          </button>
+          <button
+            type="button"
+            aria-pressed={source === "text"}
+            onClick={() => setSource("text")}
+          >
+            Pegar texto
+          </button>
         </div>
 
-        {tab === "Archivo" ? (
-          <div role="tabpanel">
-            <div
-              className={"drop " + (drag ? "over" : "")}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDrag(true);
-              }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDrag(false);
-                const files = Array.from(e.dataTransfer.files ?? []);
-                if (!busy && files.length) {
-                  const payload = files.length === 1 ? files[0]! : files;
-                  if (fastMode) onQuickLoad(payload);
-                  else onLoad(payload);
-                }
-              }}
+        {source === "file" ? (
+          <div className="drop">
+            <span className="drop-icon" aria-hidden="true">
+              <IconUploadDoc size={30} />
+            </span>
+            <h2>Arrastra aquí tu documento</h2>
+            <p>O varios a la vez, si son del mismo asunto.</p>
+            <button
+              type="button"
+              className="primary big"
+              disabled={busy}
+              onClick={() => fileRef.current?.click()}
             >
-              <span className="drop-icon-wrap" aria-hidden="true">
-                <IconUploadDoc size={25} />
-              </span>
-              <h2>Arrastra uno o varios documentos aquí</h2>
-              <p>
-                Conserva el diseño y las fórmulas en Excel, Word, PowerPoint o
-                PDF, redacta imágenes por OCR local y comparte etiquetas entre
-                archivos.
-              </p>
-              <div className="format-chips" aria-label="Formatos compatibles">
-                {FORMATS.map((fmt) => (
-                  <span className="format-chip" key={fmt}>
-                    {fmt}
-                  </span>
-                ))}
-              </div>
-              <div className="drop-actions">
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={busy}
-                  onClick={() => {
-                    nextPickQuickRef.current = fastMode;
-                    fileRef.current?.click();
-                  }}
-                >
-                  Elegir archivo
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    nextPickQuickRef.current = true;
-                    fileRef.current?.click();
-                  }}
-                >
-                  Ofuscar directamente (sin mapeo)
-                </button>
-              </div>
-              <input
-                ref={fileRef}
-                type="file"
-                hidden
-                multiple
-                accept=".txt,.csv,.tsv,.md,.json,.xlsx,.xlsm,.pptx,.pdf,.eml,.docx,.png,.jpg,.jpeg,.webp"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files ?? []);
-                  const runQuick = nextPickQuickRef.current || fastMode;
-                  nextPickQuickRef.current = false;
-                  if (files.length) {
-                    const payload = files.length === 1 ? files[0]! : files;
-                    if (runQuick) onQuickLoad(payload);
-                    else onLoad(payload);
-                  }
-                  e.target.value = "";
-                }}
-              />
-            </div>
-
-            <div className="options-grid">
-              <label className="check-inline fast-mode-check">
-                <input
-                  type="checkbox"
-                  checked={fastMode}
-                  onChange={(e) => setFastMode(e.target.checked)}
-                />
-                <span>
-                  <strong>Modo rápido en 1 clic:</strong> ofuscar y descargar
-                  directamente sin entrar en la pantalla de mapeo
-                </span>
-              </label>
-              <label>
-                Nivel de ofuscación (perfil automático)
-                <span className="select-wrap">
-                  <select
-                    aria-label="Nivel de ofuscación"
-                    value={profile}
-                    onChange={(e) =>
-                      onProfileChange(e.target.value as ObfuscationProfile)
-                    }
-                  >
-                    {(["micro", "medio", "macro"] as const).map((id) => (
-                      <option key={id} value={id}>
-                        {PROFILES[id].title}
-                      </option>
-                    ))}
-                  </select>
-                  <IconChevronDown size={15} className="select-chevron" />
-                </span>
-                <small className="profile-hint">
-                  {PROFILES[profile].subtitle}
-                </small>
-              </label>
-              <label>
-                Detección de nombres y empresas
-                <span className="select-wrap">
-                  <select
-                    aria-label="Modo de detección NER"
-                    value={nerMode}
-                    onChange={(e) => setNerMode(e.target.value as NerMode)}
-                  >
-                    <option value="fast">
-                      Nivel 1 · NER rápido español (INE + contexto, &lt;2 ms)
-                    </option>
-                    <option value="onnx">
-                      Nivel 2 · IA local neuronal (BETO ONNX int8, 100% offline)
-                    </option>
-                    <option value="rules">
-                      Solo reglas exactas (DNI, CIF, IBAN, correos, secretos)
-                    </option>
-                  </select>
-                  <IconChevronDown size={15} className="select-chevron" />
-                </span>
-              </label>
-              <label className="check-inline">
-                <input
-                  type="checkbox"
-                  checked={enableOcr}
-                  onChange={(e) => setEnableOcr(e.target.checked)}
-                />
-                <span>
-                  OCR local offline en PDFs escaneados e imágenes (spa/eng)
-                </span>
-              </label>
-            </div>
-
-            <div className="vault-box">
-              <p className="hint-inline">
-                ¿Ya enviaste un archivo a la IA y quieres recuperar los datos
-                reales? Abre una clave guardada o usa la pestaña{" "}
-                <strong>Restaurar desde IA</strong>.
-              </p>
-              <MapLibrary fontUrl={fontUrl} />
-            </div>
+              Elegir archivo
+            </button>
+            <small>
+              Excel, Word, PowerPoint, PDF, correo, CSV, texto, JSON o imagen.
+              Hasta 25 MB por archivo.
+            </small>
           </div>
-        ) : tab === "Texto pegado" ? (
-          <div role="tabpanel" className="compose">
+        ) : (
+          <div className="paste">
             <label>
               Texto para analizar
               <textarea
                 autoFocus
-                placeholder="Pega aquí un correo, tabla tabulada, contrato o fragmento confidencial…"
+                placeholder="Pega aquí un correo, un contrato o una tabla copiada de Excel"
                 value={paste}
                 onChange={(e) => setPaste(e.target.value)}
               />
             </label>
-            <label>
-              Nivel de ofuscación (perfil automático)
-              <span className="select-wrap">
-                <select
-                  aria-label="Nivel de ofuscación"
-                  value={profile}
-                  onChange={(e) =>
-                    onProfileChange(e.target.value as ObfuscationProfile)
-                  }
-                >
-                  {(["micro", "medio", "macro"] as const).map((id) => (
-                    <option key={id} value={id}>
-                      {PROFILES[id].title}
-                    </option>
-                  ))}
-                </select>
-                <IconChevronDown size={15} className="select-chevron" />
+            <button
+              type="button"
+              className="primary big"
+              disabled={busy || !paste.trim()}
+              onClick={() => open(paste)}
+            >
+              {direct ? "Ocultar los datos" : "Analizar texto"}
+            </button>
+          </div>
+        )}
+        <input
+          ref={fileRef}
+          type="file"
+          hidden
+          multiple
+          aria-label="Documentos para ocultar"
+          accept={ACCEPTED_FILES}
+          onChange={(e) => {
+            openFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      </section>
+
+      <fieldset className="choices">
+        <legend>¿Quieres revisarlo antes?</legend>
+        <label className="choice">
+          <input
+            type="radio"
+            name="modo"
+            checked={!direct}
+            onChange={() => setDirect(false)}
+          />
+          <span>
+            <strong>Sí, revisar primero</strong>
+            <small>
+              Ves qué se oculta y lo cambias si hace falta. Recomendado.
+            </small>
+          </span>
+        </label>
+        <label className="choice">
+          <input
+            type="radio"
+            name="modo"
+            checked={direct}
+            onChange={() => setDirect(true)}
+          />
+          <span>
+            <strong>No, ir directo</strong>
+            <small>
+              Se oculta y se descarga al momento. Compruébalo antes de
+              compartirlo.
+            </small>
+          </span>
+        </label>
+      </fieldset>
+
+      {direct && (
+        <fieldset className="choices three">
+          <legend>¿Cuánto quieres ocultar?</legend>
+          {LEVELS.map((level) => (
+            <label className="choice" key={level.id}>
+              <input
+                type="radio"
+                name="nivel"
+                checked={profile === level.id}
+                onChange={() => onProfileChange(level.id)}
+              />
+              <span>
+                <strong>{level.name}</strong>
+                <small>{level.hint}</small>
               </span>
             </label>
+          ))}
+        </fieldset>
+      )}
+
+      <details className="fold">
+        <summary>Más opciones</summary>
+        <div className="fold-body options">
+          <label>
+            Nombres que siempre hay que ocultar
+            <textarea
+              value={dict}
+              placeholder={"Taller Lumbre\nCLIENTE|Nébula Labs|Nébula"}
+              onChange={(e) => setDict(e.target.value)}
+            />
+            <small>
+              Uno por línea. Si quieres, indica el tipo y sus alias separados
+              por una barra: <code>CLIENTE|Nébula Labs|Nébula</code>
+            </small>
+          </label>
+          <div className="options-side">
             <label>
-              Detección de nombres y empresas
-              <span className="select-wrap">
+              Cómo buscar nombres y empresas
+              <span className="select">
                 <select
-                  aria-label="Modo de detección NER"
                   value={nerMode}
                   onChange={(e) => setNerMode(e.target.value as NerMode)}
                 >
-                  <option value="fast">
-                    Nivel 1 · NER rápido español (INE + contexto, &lt;2 ms)
-                  </option>
+                  <option value="fast">Búsqueda rápida (recomendada)</option>
                   <option value="onnx">
-                    Nivel 2 · IA local neuronal (BETO ONNX int8, 100% offline)
+                    Búsqueda a fondo, con IA en tu equipo
                   </option>
                   <option value="rules">
-                    Solo reglas exactas (DNI, CIF, IBAN, correos, secretos)
+                    No buscarlos: solo DNI, cuentas, correos y claves
                   </option>
                 </select>
-                <IconChevronDown size={15} className="select-chevron" />
+                <IconChevronDown size={16} />
               </span>
             </label>
-            <div className="bar">
-              <button
-                type="button"
-                className="primary"
-                disabled={busy || !paste.trim()}
-                onClick={() => onLoad(paste)}
-              >
-                Analizar texto
-              </button>
-              <button
-                type="button"
-                disabled={busy || !paste.trim()}
-                onClick={() => onQuickLoad(paste)}
-              >
-                Ofuscar directamente (sin mapeo)
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div role="tabpanel">
-            <h2>Restaurar documento o respuesta de la IA</h2>
-            <p>
-              Desbloquea la clave de equivalencias (mapa) guardada en este
-              navegador o importa un archivo <code>.pliegomap</code> para
-              restaurar un documento modificado por la IA o una respuesta de
-              chat.
-            </p>
-            <MapLibrary inline fontUrl={fontUrl} defaultRestoreTab="file" />
-          </div>
-        )}
-
-        {tab !== "Restaurar desde IA" && (
-          <details className="disclosure-card">
-            <summary>Diccionario del caso</summary>
-            <label>
-              Una entidad por línea · CATEGORÍA|nombre|alias
-              <textarea
-                value={dict}
-                placeholder="CLIENTE|Taller Lumbre|Lumbre"
-                onChange={(e) => setDict(e.target.value)}
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={enableOcr}
+                onChange={(e) => setEnableOcr(e.target.checked)}
               />
+              <span>Leer el texto de imágenes y PDF escaneados</span>
             </label>
-          </details>
-        )}
-      </section>
-
-      <div className="aside-stack">
-        {tab === "Restaurar desde IA" ? (
-          <aside className="aside-card">
-            <div className="aside-card-header">
-              <IconKey size={17} />
-              <h2>Cómo funciona la recuperación</h2>
+            <div className="offline">
+              <button
+                type="button"
+                className="small"
+                disabled={busy || prepared}
+                onClick={onPrepare}
+              >
+                {prepared && <IconCheck size={15} />}
+                <span>
+                  {prepared ? "Recursos preparados" : "Preparar recursos"}
+                </span>
+              </button>
+              <small>
+                Para trabajar después sin conexión en esta misma pestaña.
+              </small>
             </div>
-            <p>
-              Las equivalencias nunca salen de tu equipo y se descifran
-              únicamente en memoria mientras restauras el archivo o respuesta.
-            </p>
-            <ol className="restore-steps">
-              <li>
-                <span className="step-badge">1</span>
-                <span>
-                  Elige un mapa de la bóveda local o importa un archivo{" "}
-                  <code>.pliegomap</code>.
-                </span>
-              </li>
-              <li>
-                <span className="step-badge">2</span>
-                <span>
-                  Introduce tu contraseña de cifrado (
-                  <span className="nowrap">AES-GCM</span> 256 bits).
-                </span>
-              </li>
-              <li>
-                <span className="step-badge">3</span>
-                <span>
-                  Pega la respuesta del chat o sube el Excel, Word o PDF editado
-                  por la IA.
-                </span>
-              </li>
-            </ol>
-          </aside>
-        ) : (
-          <>
-            <aside className="aside-card">
-              <div className="aside-card-header">
-                <IconShieldCheck size={17} />
-                <h2>Transformación no destructiva</h2>
-              </div>
-              <p>
-                Reemplaza identidades con etiquetas reversibles y escala cifras
-                manteniendo intactos ratios, rankings y fórmulas.
-              </p>
-              <div className="anatomy-rows" aria-hidden="true">
-                <div className="anatomy-row">
-                  <span className="anatomy-src">Ana Ruiz Vega</span>
-                  <span className="anatomy-arrow">
-                    <IconArrowRight size={13} />
-                  </span>
-                  <span className="token-chip">[PERSONA_1]</span>
-                </div>
-                <div className="anatomy-row">
-                  <span className="anatomy-src">ES91 2100 0418…</span>
-                  <span className="anatomy-arrow">
-                    <IconArrowRight size={13} />
-                  </span>
-                  <span className="token-chip">[IBAN_1]</span>
-                </div>
-                <div className="anatomy-row">
-                  <span className="anatomy-src">42.500,50 €</span>
-                  <span className="anatomy-arrow">
-                    <IconArrowRight size={13} />
-                  </span>
-                  <span className="scaled-value-pill">×k proporcional</span>
-                </div>
-              </div>
-            </aside>
-
-            <aside className="aside-card">
-              <div className="aside-card-header">
-                <IconTable size={17} />
-                <h2>Probar con un ejemplo</h2>
-              </div>
-              <p>
-                Carga datos ficticios para comprobar el flujo completo sin usar
-                archivos reales.
-              </p>
-              <div className="example-actions">
-                <button
-                  type="button"
-                  className="example-btn"
-                  disabled={busy}
-                  onClick={() => {
-                    setTab("Texto pegado");
-                    setPaste(EXAMPLE_TEXT);
-                    setDict("CLIENTE|Taller Lumbre");
-                  }}
-                >
-                  <span className="example-btn-copy">
-                    <span>Abrir ejemplo</span>
-                    <span className="example-btn-sub">
-                      Conciliación de cliente e importes
-                    </span>
-                  </span>
-                  <IconArrowRight size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="example-btn"
-                  disabled={busy}
-                  onClick={() =>
-                    onLoad(
-                      [
-                        "Ticket\tEstado\tSegundos\tSistema\tCorreo\tDescripción",
-                        "INC8000001\tCerrado\t375\tAPP_DEMO_CALIDAD\tcontacto@example.invalid\tProyecto ficticio del cliente",
-                        "INC8000001\tCerrado\t225\tAPP_DEMO_CALIDAD\tcontacto@example.invalid\tSegunda intervención",
-                      ].join("\n"),
-                      "",
-                    )
-                  }
-                >
-                  <span className="example-btn-copy">
-                    <span>Probar con incidencias</span>
-                    <span className="example-btn-sub">
-                      Tabla de 6 columnas con tickets y correos
-                    </span>
-                  </span>
-                  <IconArrowRight size={15} />
-                </button>
-              </div>
-            </aside>
-          </>
-        )}
-
-        <aside className="aside-card">
-          <div className="aside-card-header">
-            <IconOffline size={17} />
-            <h3>Uso sin conexión</h3>
           </div>
-          <p>
-            Precarga los lectores locales (PDF, OCR y fuentes) en esta pestaña
-            antes de desconectar la red.
-          </p>
-          <button
-            type="button"
-            className={"offline-btn" + (prepared ? " offline-ready" : "")}
-            disabled={busy || prepared}
-            onClick={onPrepare}
-          >
-            {prepared && <IconCheck size={15} />}
-            <span>
-              {prepared ? "Recursos preparados" : "Preparar recursos"}
-            </span>
-          </button>
-        </aside>
-      </div>
-    </div>
+        </div>
+      </details>
+
+      <p className="try">
+        ¿Solo quieres probar? Abre{" "}
+        <button
+          type="button"
+          className="link"
+          disabled={busy}
+          onClick={() => onLoad(EXAMPLE_AMOUNTS, "CLIENTE|Taller Lumbre")}
+        >
+          una tabla de importes
+        </button>{" "}
+        o{" "}
+        <button
+          type="button"
+          className="link"
+          disabled={busy}
+          onClick={() => onLoad(EXAMPLE_TICKETS, "")}
+        >
+          una lista de incidencias
+        </button>{" "}
+        de ejemplo, con datos inventados.
+      </p>
+    </>
   );
 }

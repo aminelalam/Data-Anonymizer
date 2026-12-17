@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { ColumnAction } from "./core/column-review";
 import { PROFILES, type ObfuscationProfile } from "./core/profiles";
@@ -13,11 +13,11 @@ import {
   IconAlert,
   IconCheck,
   IconClose,
-  IconFile,
-  IconShieldCheck,
+  IconLock,
   PliegoMark,
 } from "./ui/Icons";
 import { ImportStage } from "./ui/ImportStage";
+import { MapLibrary } from "./ui/MapLibrary";
 import { NumberReview } from "./ui/NumberReview";
 import { ResultStage } from "./ui/ResultStage";
 import { letters } from "./ui/SheetSelector";
@@ -29,7 +29,8 @@ const font = new URL(
   document.baseURI,
 ).href;
 const baseUrl = new URL(import.meta.env.BASE_URL, document.baseURI).href;
-const stages = ["Entrada", "Revisión", "Resultado"];
+const steps = ["Documento", "Revisión", "Copia lista"];
+const MAX_FILE = 25 * 1024 * 1024;
 
 function col(s: string) {
   return [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
@@ -53,11 +54,12 @@ function bounds(range: string) {
 
 function App() {
   const [stage, stageTo] = useState(0);
-  const [tab, setTab] = useState("Archivo");
+  const [mode, setMode] = useState<"hide" | "restore">("hide");
+  const [source, setSource] = useState<"file" | "text">("file");
   const [paste, setPaste] = useState("");
   const [dict, setDict] = useState("");
   const [profile, setProfile] = useState<ObfuscationProfile>("medio");
-  const [fastMode, setFastMode] = useState(false);
+  const [direct, setDirect] = useState(false);
   const [nerMode, setNerMode] = useState<NerMode>("fast");
   const [enableOcr, setEnableOcr] = useState(true);
   const [prepared, setPrepared] = useState(false);
@@ -109,6 +111,7 @@ function App() {
     setBusy,
     message,
     setMessage,
+    failed,
     progress,
     issue,
     setIssue,
@@ -123,12 +126,13 @@ function App() {
   } = useCaseWorker(resetUiState);
 
   useEffect(() => {
-    if (output !== undefined) previewHeading.current?.focus();
+    if (output !== undefined)
+      previewHeading.current?.focus({ preventScroll: true });
   }, [output]);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
     if (stage > 0) title.current?.focus();
-  }, [stage]);
+  }, [stage, advanced]);
   useEffect(() => {
     if (issue && !busy) issueHeading.current?.focus();
   }, [issue, busy]);
@@ -165,23 +169,30 @@ function App() {
       .split("\n")
       .filter((s) => s.trim())
       .map((s) => {
-        const [category, ...aliases] = s.split("|").map((x) => x.trim());
+        const parts = s.split("|").map((x) => x.trim());
+        const [category, ...aliases] =
+          parts.length === 1 ? ["DATO", ...parts] : parts;
         if (!category || !aliases.length || aliases.some((a) => !a))
           throw Error(
-            "Diccionario: usa CATEGORÍA|nombre|alias, una entidad por línea.",
+            "En los nombres que siempre hay que ocultar, escribe uno por línea o usa TIPO|nombre|alias.",
           );
         return { category, aliases };
       });
   }
 
+  function tooBig(files: File[]) {
+    const big = files.find((f) => f.size > MAX_FILE);
+    if (big)
+      setMessage(
+        `«${big.name}» pesa demasiado: el límite es de 25 MB por archivo.`,
+        true,
+      );
+    return !!big;
+  }
+
   function load(input: File | File[] | string, terms = dict) {
     const files = Array.isArray(input) ? input : typeof input === "string" ? [] : [input];
-    for (const f of files) {
-      if (f.size > 25 * 1024 * 1024) {
-        setMessage(`El archivo «${f.name}» supera el límite de entrada de 25 MiB.`);
-        return;
-      }
-    }
+    if (tooBig(files)) return;
     void task(async () => {
       const dictionary = parseDictLines(terms);
       const r = await call({
@@ -221,12 +232,7 @@ function App() {
 
   function quickLoad(input: File | File[] | string, terms = dict) {
     const files = Array.isArray(input) ? input : typeof input === "string" ? [] : [input];
-    for (const f of files) {
-      if (f.size > 25 * 1024 * 1024) {
-        setMessage(`El archivo «${f.name}» supera el límite de entrada de 25 MiB.`);
-        return;
-      }
-    }
+    if (tooBig(files)) return;
     void task(async () => {
       const dictionary = parseDictLines(terms);
       const r = await call({
@@ -296,20 +302,14 @@ function App() {
         );
       }
 
-      const profileName = profile.charAt(0).toUpperCase() + profile.slice(1);
       setMessage(
-        `Ofuscación directa completada con perfil «${profileName}» (sin pantalla de mapeo). Guarda tu clave de equivalencias abajo si quieres restaurar la respuesta de la IA después.`,
+        "Datos ocultos sin revisión previa. Comprueba abajo lo que verá la IA antes de compartirlo.",
       );
     });
   }
 
   function addFiles(files: File[]) {
-    for (const f of files) {
-      if (f.size > 25 * 1024 * 1024) {
-        setMessage(`El archivo «${f.name}» supera el límite de 25 MiB.`);
-        return;
-      }
-    }
+    if (tooBig(files)) return;
     void task(async () => {
       invalidate();
       const r = await call({
@@ -376,7 +376,8 @@ function App() {
     setRange(chosen);
     if (selected && !area) {
       setMessage(
-        "Esta hoja carece de valores visibles. Elige otra hoja o indica un rango y activa la inclusión de contenido oculto.",
+        "Esta hoja no tiene valores visibles. Elige otra, o indica un rango e incluye el contenido oculto.",
+        true,
       );
       return;
     }
@@ -458,139 +459,187 @@ function App() {
     await validateSelection();
   }
 
+  const restoring = stage === 0 && mode === "restore";
+  const heading = restoring
+    ? "Recupera los datos reales"
+    : [
+        "Usa la IA sin enseñar tus datos",
+        "Revisa lo que verá la IA",
+        output === undefined ? "Elige qué vas a compartir" : "Tu copia está lista",
+      ][stage];
+  const intro = restoring
+    ? "Cuando la IA te responda, Pliego cambia cada etiqueta por el nombre o la cifra de verdad."
+    : [
+        "Pliego tapa nombres, cuentas y otros datos sensibles antes de que compartas un documento. Cuando la IA te contesta, los vuelve a poner.",
+        advanced
+          ? "Decide dato a dato y aprueba cuando no quede nada pendiente."
+          : page?.columns.length
+            ? "Cada columna ya tiene una propuesta. Cambia solo las que quieras."
+            : "Lee el texto antes de compartirlo.",
+        "",
+      ][stage];
+
+  const numberTool = (
+    <NumberReview
+      query={async (search, change) => {
+        const active = epoch.current;
+        if (change) setBusy(true);
+        try {
+          const r = await call({ op: "numbers", search, change });
+          if (change && r.page && active === epoch.current) {
+            invalidate();
+            setReadProse(false);
+            setPage(r.page);
+            setNumberVersion((v) => v + 1);
+          }
+          return r.numbers!;
+        } finally {
+          if (change && active === epoch.current) setBusy(false);
+        }
+      }}
+    />
+  );
+
   return (
     <>
       <a className="skip-link" href="#contenido-principal">
         Ir al contenido principal
       </a>
-      <header>
-        <div className="headin">
-          <div className="brand-group">
-            <a
-              className="logo"
-              href="./"
-              onClick={(e) => {
-                e.preventDefault();
-                if (!stage && !busy) close();
-              }}
-            >
-              <span className="mark" aria-hidden="true">
-                <PliegoMark size={20} />
+      <header className="topbar">
+        <div className="topbar-in">
+          <a
+            className="logo"
+            href="./"
+            onClick={(e) => {
+              e.preventDefault();
+              if (stage || busy) return;
+              close();
+              setMode("hide");
+            }}
+          >
+            <PliegoMark size={30} />
+            <span>Pliego</span>
+          </a>
+          {stage === 0 ? (
+            <nav className="switch" aria-label="Qué quieres hacer">
+              <button
+                type="button"
+                disabled={busy}
+                aria-pressed={mode === "hide"}
+                onClick={() => {
+                  setMessage("");
+                  setMode("hide");
+                }}
+              >
+                Ocultar datos
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                aria-pressed={mode === "restore"}
+                onClick={() => {
+                  setMessage("");
+                  setMode("restore");
+                }}
+              >
+                Restaurar datos
+              </button>
+            </nav>
+          ) : (
+            <ol className="steps" aria-label="Progreso del caso">
+              {steps.map((s, i) => (
+                <li
+                  key={s}
+                  aria-current={stage === i ? "step" : undefined}
+                  className={stage > i ? "done" : ""}
+                >
+                  <span aria-hidden="true">
+                    {stage > i ? <IconCheck size={13} /> : i + 1}
+                  </span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="topbar-end">
+            {stage > 0 || busy || prepared ? (
+              <button type="button" onClick={close} className="quiet small">
+                <IconClose size={15} />
+                <span>{busy ? "Cancelar" : "Cerrar caso"}</span>
+              </button>
+            ) : (
+              <span
+                className="local"
+                title="La lectura, la búsqueda de datos y el cifrado ocurren en este navegador. El documento no se envía a ningún servidor."
+              >
+                <IconLock size={15} />
+                <span>Nada sale de tu equipo</span>
               </span>
-              <span>Pliego</span>
-            </a>
-            <span className="headlabel">Ofuscador local de documentos</span>
-          </div>
-          <div className="header-right">
-            <span
-              className="local"
-              title="Todo el análisis, OCR y cifrado ocurren localmente en tu navegador sin enviar datos a internet."
-            >
-              <span className="local-dot" aria-hidden="true" />
-              <IconShieldCheck size={14} />
-              <span>Procesamiento local</span>
-            </span>
+            )}
           </div>
         </div>
       </header>
+
+      {busy && (
+        <div className="working" role="status" aria-live="polite">
+          <span className="spinner" aria-hidden="true" />
+          <span>{progress || "Trabajando en tu equipo"}</span>
+        </div>
+      )}
+
       <main id="contenido-principal">
-        <nav className="stepper" aria-label="Progreso del caso">
-          {stages.map((s, i) => {
-            const isCurrent = stage === i;
-            const isDone = stage > i;
-            return (
-              <React.Fragment key={s}>
-                {i > 0 && <span className="stepper-line" aria-hidden="true" />}
-                <span
-                  aria-current={isCurrent ? "step" : undefined}
-                  className={
-                    "stepper-item" +
-                    (isCurrent ? " current" : isDone ? " done" : "")
-                  }
-                >
-                  <span className="stepper-num" aria-hidden="true">
-                    {isDone ? <IconCheck size={12} /> : i + 1}
-                  </span>
-                  <span>{s}</span>
-                </span>
-              </React.Fragment>
-            );
-          })}
-        </nav>
-        <div className="title">
-          <div className="title-copy">
+        <div className={"title" + (stage === 0 && !restoring ? " hero" : "")}>
+          <div>
             <h1 ref={title} tabIndex={-1}>
-              {["Preparar documento", "Revisar contenido", "Resultado"][stage]}
+              {heading}
             </h1>
-            {stage === 1 && fileName ? (
-              <div className="case-file-badge">
-                <IconFile size={14} />
-                <span>{fileName}</span>
-              </div>
-            ) : (
-              <p>
-                {
-                  [
-                    "Importa archivos reales para ocultar datos confidenciales antes de usarlos con una IA, o restaura un archivo ya devuelto.",
-                    fileName,
-                    "Descarga el documento completo ofuscado conservando su formato o copia la selección validada para el chat.",
-                  ][stage]
-                }
-              </p>
-            )}
+            {intro && <p>{intro}</p>}
           </div>
-          {(stage > 0 || busy || prepared) && (
-            <button type="button" onClick={close} className="quiet">
-              <IconClose size={14} />
-              {busy ? "Cancelar" : "Cerrar caso"}
-            </button>
+          {stage === 0 && !restoring && (
+            <figure className="specimen">
+              <div>
+                <figcaption>Tu documento</figcaption>
+                <p>Ana Ruiz Vega, con DNI 12345678Z, debe 42.500,50 €.</p>
+              </div>
+              <div>
+                <figcaption>Lo que lee la IA</figcaption>
+                <p>
+                  <span className="token">[PERSONA_1]</span>, con DNI{" "}
+                  <span className="token">[DNI_1]</span>, debe{" "}
+                  <span className="token">32.215,38 €</span>.
+                </p>
+              </div>
+            </figure>
           )}
         </div>
-        {busy && progress && (
-          <div className="progress-banner" role="status" aria-live="polite">
-            <span className="spinner" aria-hidden="true" />
-            <span>{progress}</span>
-          </div>
-        )}
+
         {message && !issue && !busy && (
-          <div className="notice" role="status" ref={noticeRef} tabIndex={-1}>
+          <div
+            className={"notice" + (failed ? "" : " good")}
+            role="status"
+            ref={noticeRef}
+            tabIndex={-1}
+          >
             {message}
           </div>
         )}
-        <fieldset disabled={busy} className="work stage-enter" key={stage}>
-          {stage === 1 && page && (
-            <div className="stage-utilities">
-              <NumberReview
-                query={async (search, change) => {
-                  const active = epoch.current;
-                  if (change) setBusy(true);
-                  try {
-                    const r = await call({ op: "numbers", search, change });
-                    if (change && r.page && active === epoch.current) {
-                      invalidate();
-                      setReadProse(false);
-                      setPage(r.page);
-                      setNumberVersion((v) => v + 1);
-                    }
-                    return r.numbers!;
-                  } finally {
-                    if (change && active === epoch.current) setBusy(false);
-                  }
-                }}
-              />
-            </div>
-          )}
+
+        <fieldset
+          disabled={busy}
+          className="work stage-enter"
+          key={restoring ? "restore" : stage}
+        >
           {issue && (
-            <section className="panel conflict">
+            <section className="card conflict">
               <div className="conflict-head">
-                <IconAlert size={20} />
+                <IconAlert size={22} />
                 <h2 tabIndex={-1} ref={issueHeading}>
                   Hace falta revisar {issue.location}
                 </h2>
               </div>
               <p>
-                {message} La copia y las descargas estarán disponibles al
-                validar la selección.
+                {message} Hasta que lo resuelvas no se puede copiar ni
+                descargar.
               </p>
               {issue.context && (
                 <div className="scroll">
@@ -617,7 +666,7 @@ function App() {
                   </table>
                 </div>
               )}
-              <div className="bar">
+              <div className="row start">
                 {issue.cell && (
                   <button
                     className="primary"
@@ -667,47 +716,47 @@ function App() {
               </div>
             </section>
           )}
-          {stage === 0 ? (
+          {restoring ? (
+            <MapLibrary fontUrl={font} />
+          ) : stage === 0 ? (
             <ImportStage
-              tab={tab}
-              setTab={setTab}
+              source={source}
+              setSource={setSource}
               paste={paste}
               setPaste={setPaste}
               dict={dict}
               setDict={setDict}
               profile={profile}
               onProfileChange={handleProfileChange}
-              fastMode={fastMode}
-              setFastMode={setFastMode}
+              direct={direct}
+              setDirect={setDirect}
               nerMode={nerMode}
               setNerMode={setNerMode}
               enableOcr={enableOcr}
               setEnableOcr={setEnableOcr}
               busy={busy}
               prepared={prepared}
-              fontUrl={font}
               onLoad={load}
               onQuickLoad={quickLoad}
               onPrepare={() =>
                 task(async () => {
                   await call({ op: "prepare", font });
                   setPrepared(true);
-                  setMessage("Recursos preparados para este caso.");
+                  setMessage("Listo. Ya puedes desconectar la red.");
                 })
               }
             />
           ) : stage === 1 && page && !advanced ? (
-            page.columns.length ? (
-              <>
-                <div className="stage-utilities">
-                  <DossierStrip
-                    documents={page.documents}
-                    activeDocId=""
-                    onAddFiles={addFiles}
-                    busy={busy}
-                  />
-                </div>
+            <>
+              <DossierStrip
+                documents={page.documents}
+                activeDocId=""
+                onAddFiles={addFiles}
+                busy={busy}
+              />
+              {page.columns.length ? (
                 <ColumnReview
+                  tools={numberTool}
                   plans={page.columns}
                   choices={policies}
                   omissions={omissions}
@@ -743,26 +792,16 @@ function App() {
                       }
                       invalidate();
                       setAdvanced(true);
-                      title.current?.focus();
                     })
                   }
                   onApply={(choices, s) =>
                     task(() => prepareColumns(choices, s, omissions))
                   }
                 />
-              </>
-            ) : (
-              <>
-                <div className="stage-utilities">
-                  <DossierStrip
-                    documents={page.documents}
-                    activeDocId=""
-                    onAddFiles={addFiles}
-                    busy={busy}
-                  />
-                </div>
+              ) : (
                 <TextReview
-                  key={numberVersion}
+                  version={numberVersion}
+                  tools={numberTool}
                   page={page}
                   onReview={review}
                   onDetail={() => setAdvanced(true)}
@@ -776,10 +815,11 @@ function App() {
                     })
                   }
                 />
-              </>
-            )
+              )}
+            </>
           ) : stage === 1 && page ? (
             <DetailedReview
+              tools={numberTool}
               page={page}
               busy={busy}
               readProse={readProse}
@@ -846,11 +886,13 @@ function App() {
           )}
         </fieldset>
       </main>
+
       <footer>
         <span>
-          <strong>Pliego</strong> · Espacio de trabajo local en navegador
+          Pliego trabaja entero en tu navegador. No hay analítica y tus
+          documentos no se envían a ningún sitio.
         </span>
-        <span>Sin telemetría · Cifrado local AES-GCM · CSP estricto</span>
+        <a href="./LICENCIAS.txt">Licencias</a>
       </footer>
     </>
   );

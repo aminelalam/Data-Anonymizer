@@ -3,9 +3,7 @@ import type { RestoreFileResult } from "../ooxml-rewrite";
 import {
   IconCopy,
   IconDownload,
-  IconFile,
   IconRestore,
-  IconText,
   IconUploadDoc,
 } from "./Icons";
 
@@ -30,23 +28,19 @@ function restoredFileName(originalName: string, ext: string) {
   return `${base}-restaurado.${ext}`;
 }
 
+/** Pone de vuelta los datos reales: en un texto pegado o en un documento. */
 export function RestoreWorkspace({
   restore,
   restoreFile,
   numeric,
-  defaultTab = "text",
 }: {
   restore: (
     value: string,
     numbers: boolean,
   ) => Promise<{ text: string; unknown: string[] }>;
-  restoreFile?: (file: File, numbers: boolean) => Promise<RestoreFileResult>;
+  restoreFile: (file: File, numbers: boolean) => Promise<RestoreFileResult>;
   numeric: boolean;
-  defaultTab?: "text" | "file";
 }) {
-  const [mode, setMode] = useState<"text" | "file">(
-    restoreFile && defaultTab === "file" ? "file" : "text",
-  );
   const [answer, setAnswer] = useState("");
   const [numbers, setNumbers] = useState(true);
   const [result, setResult] = useState<string>();
@@ -69,7 +63,6 @@ export function RestoreWorkspace({
   }
 
   async function processFile(chosen: File) {
-    if (!restoreFile) return;
     setFileBusy(true);
     setFileMsg("");
     setRestoredFile(undefined);
@@ -87,7 +80,7 @@ export function RestoreWorkspace({
       const base =
         res.replacements > 0
           ? `Documento restaurado (${res.replacements} bloques/celdas actualizados).`
-          : "No se ha sustituido ningún dato: este archivo no contiene etiquetas del mapa activo.";
+          : "No se ha sustituido ningún dato: este archivo no contiene etiquetas de este mapa.";
       setFileMsg(
         res.unknown.length
           ? base + " Etiquetas desconocidas: " + res.unknown.join(", ")
@@ -102,68 +95,13 @@ export function RestoreWorkspace({
 
   return (
     <div className="response-review">
-      <p className="hint-inline">
-        Introduce la respuesta o el documento modificado por la IA para
-        recuperar automáticamente los nombres, códigos y cifras reales
-        conservando el formato y los cambios añadidos.
-      </p>
-
-      {numeric && (
-        <div className="notice-soft">
-          <label className="check-inline">
-            <input
-              type="checkbox"
-              checked={numbers}
-              onChange={(e) => {
-                reset();
-                setNumbers(e.target.checked);
-              }}
-            />
-            <span>Restaurar los números que coincidan con mi mapa</span>
-          </label>
-          <small>
-            Comprueba las cifras calculadas por el chat. Un 60 nuevo y un 60 que
-            copió del documento se escriben igual.
-          </small>
-        </div>
-      )}
-
-      {restoreFile && (
-        <div
-          className="tabs subtabs"
-          role="tablist"
-          aria-label="Tipo de restauración"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "text"}
-            className={mode === "text" ? "active" : ""}
-            onClick={() => setMode("text")}
-          >
-            <IconText size={14} />
-            <span>Pegar texto del chat</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "file"}
-            className={mode === "file" ? "active" : ""}
-            onClick={() => setMode("file")}
-          >
-            <IconFile size={14} />
-            <span>Insertar documento (.xlsx, .docx, .pptx, .pdf, .csv, .txt)</span>
-          </button>
-        </div>
-      )}
-
-      {mode === "text" || !restoreFile ? (
-        <div role="tabpanel" className="compose">
+      <div className="restore-ways">
+        <div className="restore-text">
           <label>
             Respuesta del chat
             <textarea
               value={answer}
-              placeholder="Pega aquí la respuesta de la IA con etiquetas como [CLIENTE_1]…"
+              placeholder="Pega aquí lo que te ha contestado la IA, con sus etiquetas [CLIENTE_1]"
               onChange={(e) => {
                 reset();
                 setAnswer(e.target.value);
@@ -183,7 +121,7 @@ export function RestoreWorkspace({
                   say(
                     r.unknown.length
                       ? "Etiquetas desconocidas: " + r.unknown.join(", ")
-                      : "Vista previa local de restauración.",
+                      : "",
                   );
                 }
               } catch (e) {
@@ -191,141 +129,156 @@ export function RestoreWorkspace({
               }
             }}
           >
-            <IconRestore size={15} />
+            <IconRestore size={16} />
             <span>Ver restauración</span>
           </button>
-          {message && (
-            <p role="status" className="status-msg">
-              {message}
-            </p>
-          )}
-          {result !== undefined && (
-            <>
-              <pre>{result}</pre>
-              {numeric && (
-                <details className="disclosure-card">
-                  <summary>Corregir una cifra antes de copiar</summary>
-                  <label>
-                    Respuesta restaurada editable
-                    <textarea
-                      value={result}
-                      onChange={(e) => {
-                        serial.current++;
-                        setResult(e.target.value);
-                        say("Vista previa corregida.");
-                      }}
-                    />
-                  </label>
-                </details>
-              )}
-              <div className="bar">
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={async () => {
-                    const id = serial.current;
-                    try {
-                      await navigator.clipboard.writeText(result);
-                      if (serial.current === id)
-                        say("Respuesta restaurada copiada.");
-                    } catch {
-                      if (serial.current === id)
-                        say(
-                          "Selecciona el texto de la vista previa para copiarlo.",
-                        );
-                    }
-                  }}
-                >
-                  <IconCopy size={15} />
-                  <span>Copiar respuesta restaurada</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    triggerDownload(
-                      new Blob([result], { type: "text/plain;charset=utf-8" }),
-                      "respuesta-restaurada.txt",
-                    )
-                  }
-                >
-                  <IconDownload size={15} />
-                  <span>Descargar TXT restaurado</span>
-                </button>
-              </div>
-            </>
-          )}
         </div>
-      ) : (
-        <div role="tabpanel" className="restore-file">
-          <div
-            className={"drop compact-drop " + (drag ? "over" : "")}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDrag(true);
-            }}
-            onDragLeave={() => setDrag(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDrag(false);
-              if (!fileBusy && e.dataTransfer.files[0]) {
-                void processFile(e.dataTransfer.files[0]);
-              }
-            }}
+        <div
+          className={"drop mini" + (drag ? " over" : "")}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDrag(true);
+          }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDrag(false);
+            if (!fileBusy && e.dataTransfer.files[0])
+              void processFile(e.dataTransfer.files[0]);
+          }}
+        >
+          <span className="drop-icon" aria-hidden="true">
+            <IconUploadDoc size={24} />
+          </span>
+          <p>O arrastra el documento que te ha devuelto la IA</p>
+          <button
+            type="button"
+            disabled={fileBusy}
+            onClick={() => docInput.current?.click()}
           >
-            <span className="drop-icon-wrap" aria-hidden="true">
-              <IconUploadDoc size={22} />
-            </span>
-            <p>
-              Arrastra aquí el archivo devuelto o editado por la IA (
-              <code>.xlsx</code>, <code>.docx</code>, <code>.pptx</code>,{" "}
-              <code>.pdf</code>, <code>.csv</code>, <code>.tsv</code>,{" "}
-              <code>.txt</code>, <code>.md</code>, <code>.json</code>)
-            </p>
+            {fileBusy ? "Restaurando documento…" : "Elegir documento"}
+          </button>
+          <small>Excel, Word, PowerPoint, PDF, CSV o texto</small>
+          <input
+            ref={docInput}
+            type="file"
+            hidden
+            aria-label="Documento modificado para restaurar"
+            accept=".xlsx,.xlsm,.docx,.pptx,.pdf,.csv,.tsv,.txt,.md,.json"
+            onChange={(e) => {
+              const chosen = e.target.files?.[0];
+              e.target.value = "";
+              if (chosen) void processFile(chosen);
+            }}
+          />
+        </div>
+      </div>
+
+      {numeric && (
+        <div className="restore-numbers">
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={numbers}
+              onChange={(e) => {
+                reset();
+                setNumbers(e.target.checked);
+              }}
+            />
+            <span>Restaurar los números que coincidan con mi mapa</span>
+          </label>
+          <small>
+            Revisa las cifras que haya calculado el chat: un 60 nuevo y un 60
+            copiado del documento se escriben igual.
+          </small>
+        </div>
+      )}
+
+      {fileMsg && (
+        <div className="outcome">
+          <p role="status">{fileMsg}</p>
+          {restoredFile && (
             <button
               type="button"
               className="primary"
-              disabled={fileBusy}
-              onClick={() => docInput.current?.click()}
+              onClick={() =>
+                triggerDownload(
+                  new Blob([restoredFile.bytes], { type: restoredFile.mime }),
+                  restoredFile.name,
+                )
+              }
             >
-              {fileBusy
-                ? "Restaurando documento…"
-                : "Elegir documento para restaurar"}
+              <IconDownload size={16} />
+              <span>Descargar documento restaurado</span>
             </button>
-            <input
-              ref={docInput}
-              type="file"
-              hidden
-              aria-label="Documento modificado para restaurar"
-              accept=".xlsx,.xlsm,.docx,.pptx,.pdf,.csv,.tsv,.txt,.md,.json"
-              onChange={(e) => {
-                const chosen = e.target.files?.[0];
-                e.target.value = "";
-                if (chosen) void processFile(chosen);
-              }}
-            />
-          </div>
-          {fileMsg && (
-            <p role="status" className="status-msg">
-              {fileMsg}
-            </p>
           )}
-          {restoredFile && (
-            <div className="bar">
-              <button
-                type="button"
-                className="primary"
-                onClick={() =>
-                  triggerDownload(
-                    new Blob([restoredFile.bytes], { type: restoredFile.mime }),
-                    restoredFile.name,
-                  )
+        </div>
+      )}
+
+      {message && (
+        <p
+          role="status"
+          className={
+            "status" + (message.startsWith("Etiquetas desc") ? " bad" : "")
+          }
+        >
+          {message}
+        </p>
+      )}
+      {result !== undefined && (
+        <div className="restored">
+          <h3>Con tus datos reales</h3>
+          <pre>{result}</pre>
+          {numeric && (
+            <details className="fold">
+              <summary>Corregir una cifra antes de copiar</summary>
+              <div className="fold-body">
+                <label>
+                  Respuesta restaurada editable
+                  <textarea
+                    value={result}
+                    onChange={(e) => {
+                      serial.current++;
+                      setResult(e.target.value);
+                      say("Vista previa corregida.");
+                    }}
+                  />
+                </label>
+              </div>
+            </details>
+          )}
+          <div className="row start">
+            <button
+              type="button"
+              className="primary"
+              onClick={async () => {
+                const id = serial.current;
+                try {
+                  await navigator.clipboard.writeText(result);
+                  if (serial.current === id)
+                    say("Respuesta restaurada copiada.");
+                } catch {
+                  if (serial.current === id)
+                    say("Selecciona el texto de la vista previa para copiarlo.");
                 }
-              >
-                <IconDownload size={15} />
-                <span>Descargar documento restaurado</span>
-              </button>
-            </div>
-          )}
+              }}
+            >
+              <IconCopy size={16} />
+              <span>Copiar respuesta restaurada</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                triggerDownload(
+                  new Blob([result], { type: "text/plain;charset=utf-8" }),
+                  "respuesta-restaurada.txt",
+                )
+              }
+            >
+              <IconDownload size={16} />
+              <span>Descargar TXT restaurado</span>
+            </button>
+          </div>
         </div>
       )}
     </div>

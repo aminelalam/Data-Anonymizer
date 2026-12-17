@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { NumberOptions } from "../core/response-map";
 import type { Command } from "../protocol";
-import { IconChevronDown, IconHash } from "./Icons";
+import { IconChevronDown } from "./Icons";
 
 type Request = Extract<Command, { op: "numbers" }>;
 export function NumberReview({
@@ -40,35 +40,30 @@ export function NumberReview({
     }
   }
   return (
-    <section className="panel number-review">
+    <section className="fold number-review">
       <div className="row">
         <button
           type="button"
-          className="quiet btn-sm"
+          className="fold-toggle"
           aria-expanded={open}
           onClick={() => {
             setOpen(!open);
             if (!open) void refresh(search);
           }}
         >
-          <IconHash size={14} />
+          <IconChevronDown size={16} />
           <span>
             Cambiar números por otros
             {data?.pairs.length ? " (" + data.pairs.length + ")" : ""}
           </span>
-          <IconChevronDown size={14} />
         </button>
-        <small>
-          Opcional · Altera sumas y requiere comprobar cifras calculadas al
-          restaurar.
-        </small>
       </div>
       {open && (
-        <fieldset disabled={saving} className="work">
+        <fieldset disabled={saving} className="work fold-body">
           <p>
-            Elige una cifra del documento. Si cambias 5 por 60, la copia
-            mostrará 60 en cada aparición que siga visible. Las columnas
-            marcadas para conservar exactamente mantienen el original.
+            Si cambias 5 por 60, la IA verá 60 en todos los sitios donde siga
+            visible un 5. Las sumas dejarán de cuadrar, y las columnas que dejas
+            exactamente como están no cambian.
           </p>
           <label>
             Buscar número en el documento
@@ -86,7 +81,7 @@ export function NumberReview({
           </label>
           {data && (
             <>
-              <p aria-live="polite" className="tabular">
+              <p aria-live="polite" className="hint">
                 {data.total} valores distintos
                 {data.total > 30
                   ? " · Se muestran los primeros 30. Afina la búsqueda para ver los demás."
@@ -112,14 +107,14 @@ export function NumberReview({
                         return (
                           <tr key={v.original}>
                             <td className="mono">{v.original}</td>
-                            <td className="tabular">{v.count}</td>
+                            <td className="num">{v.count}</td>
                             <td className="mono">
                               {pair?.shared ?? "Sin cambio"}
                             </td>
                             <td>
                               <button
                                 type="button"
-                                className="btn-sm"
+                                className="small"
                                 aria-label={
                                   "Elegir sustituto para " + v.original
                                 }
@@ -133,7 +128,7 @@ export function NumberReview({
                               {pair && (
                                 <button
                                   type="button"
-                                  className="quiet btn-sm"
+                                  className="quiet small"
                                   aria-label={"Quitar cambio de " + v.original}
                                   onClick={() =>
                                     void refresh(search, {
@@ -154,7 +149,7 @@ export function NumberReview({
                 </div>
               )}
               {original && (
-                <div className="map-form">
+                <div className="fields">
                   <label>
                     Número que verá el chat en lugar de {original}
                     <input
@@ -189,14 +184,13 @@ export function NumberReview({
             </>
           )}
           {error && (
-            <p role="alert" className="error-msg">
+            <p role="alert" className="status bad">
               {error}
             </p>
           )}
           <small>
-            Se buscan enteros e importes con un separador decimal. Fechas con
-            separadores, porcentajes y dígitos dentro de palabras quedan fuera.
-            Las sumas de los sustitutos cambian de significado.
+            Se buscan enteros e importes con decimales. Quedan fuera las fechas,
+            los porcentajes y los dígitos dentro de palabras.
           </small>
         </fieldset>
       )}

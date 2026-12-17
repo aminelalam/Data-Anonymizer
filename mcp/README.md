@@ -116,6 +116,35 @@ Crea o actualiza `.vscode/mcp.json` en tu workspace (usa `inputs` para no guarda
 
 ---
 
+## Prueba real con Azure OpenAI
+
+En diciembre de 2026 se ejecutó `pliego_consultar_azure_seguro` contra dos modelos en la región Spain Central, con un texto inventado que contenía empresa, CIF, persona, DNI, correo, IBAN e importe.
+
+| | gpt-4.1-mini | gpt-4.1-nano |
+|---|---|---|
+| Datos sustituidos antes de enviar | 7 | 7 |
+| Importe enviado (real: 42.500,50 EUR) | 32.215,38 EUR (×0,758) | 73.576,87 EUR (×1,7312) |
+| Datos reales en la respuesta de Azure | 0 | 0 |
+| Restauración | Exacta, sin etiquetas desconocidas | Exacta, sin etiquetas desconocidas |
+| Tokens (entrada + salida) | 281 + 73 | 281 + 66 |
+| Latencia total / primer token | 1,17 s / 366 ms | 0,43 s / 181 ms |
+| Coste aproximado por consulta | 0,00023 USD | 0,000055 USD |
+
+Es una sola consulta corta por modelo. Demuestra que el circuito funciona, pero no mide la tasa de detección ni el rendimiento con documentos reales.
+
+Para repetirla con tu recurso (hace una llamada de pago):
+
+```powershell
+$env:AZURE_OPENAI_ENDPOINT = "https://<tu-recurso>.openai.azure.com"
+$env:AZURE_OPENAI_API_KEY = "<tu-clave>"
+$env:AZURE_OPENAI_DEPLOYMENT = "<tu-despliegue>"
+node --use-system-ca scripts/test-mcp-azure.mjs
+```
+
+La clave solo se lee del entorno. El script no mide la latencia ni el coste.
+
+---
+
 ## Verificación rápida
 
 Puedes ejecutar la suite automatizada sobre `stdio` real con Vitest:

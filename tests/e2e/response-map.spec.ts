@@ -9,7 +9,7 @@ test("5 → 60, guardar sin el documento y restaurar tras cerrar y recargar", as
   await page.goto("/");
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
-  await page.getByRole("button", { name: "Texto pegado" }).click();
+  await page.getByRole("button", { name: "Pegar texto" }).click();
   await page
     .getByLabel("Texto para analizar")
     .fill(
@@ -34,7 +34,7 @@ test("5 → 60, guardar sin el documento y restaurar tras cerrar y recargar", as
     page.getByRole("button", { name: "Quitar cambio de 5" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: /Ocultar las .* coincidencias/ })
+    .getByRole("button", { name: "Ocultar la coincidencia" })
     .click();
   await page.getByLabel("He leído lo que sigue visible").check();
   await page.getByRole("button", { name: "Ver resultado" }).click();
@@ -47,7 +47,7 @@ test("5 → 60, guardar sin el documento y restaurar tras cerrar y recargar", as
   );
   await context.setOffline(true);
   await page
-    .getByRole("button", { name: "Guardar mapa de esta selección" })
+    .getByRole("button", { name: "Guardar el mapa" })
     .click();
   await page.getByText("Ver tabla de equivalencias (2)").click();
   await expect(page.locator(".saved-maps table")).toContainText(
@@ -82,7 +82,7 @@ test("5 → 60, guardar sin el documento y restaurar tras cerrar y recargar", as
   await page.getByRole("button", { name: "Cerrar caso" }).click();
   await context.setOffline(false);
   await page.reload();
-  await page.getByRole("button", { name: "Abrir un mapa guardado" }).click();
+  await page.getByRole("button", { name: "Restaurar datos" }).click();
   await page
     .getByLabel("Contraseña del mapa", { exact: true })
     .fill("Otra contraseña");
@@ -114,6 +114,7 @@ test("5 → 60, guardar sin el documento y restaurar tras cerrar y recargar", as
   await expect(page.locator(".response-review pre")).toContainText(
     "60 pedidos",
   );
+  await page.getByText(/Gestionar mapas guardados/).click();
   await page.getByRole("button", { name: "Eliminar este mapa" }).click();
   await page.getByRole("button", { name: "Confirmar eliminación" }).click();
   await expect(
@@ -133,7 +134,7 @@ test("asigna cifras automáticamente, respeta el importe y el mapa activo cambia
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Texto pegado" }).click();
+  await page.getByRole("button", { name: "Pegar texto" }).click();
   await page
     .getByLabel("Texto para analizar")
     .fill("Segundos\tImporte EUR\n5\t-0,40\n5\t25");
@@ -158,7 +159,7 @@ test("asigna cifras automáticamente, respeta el importe y el mapa activo cambia
   await page.getByLabel("Celda o rango").fill("B2");
   await page.getByRole("button", { name: "Validar selección" }).click();
   await page
-    .getByRole("button", { name: "Guardar mapa de esta selección" })
+    .getByRole("button", { name: "Guardar el mapa" })
     .click();
   await page.getByText("Ver tabla de equivalencias (1)").click();
   await expect(page.locator(".saved-maps table tbody tr")).toHaveText(

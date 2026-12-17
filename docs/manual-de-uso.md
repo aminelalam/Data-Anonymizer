@@ -4,7 +4,7 @@ Pliego prepara una copia de tu documento sin los datos confidenciales detectados
 
 ## 1. Cargar el documento
 
-En la pantalla de entrada puedes arrastrar uno o varios archivos, o pegar texto. Cada archivo puede ocupar hasta 25 MiB.
+En **Ocultar datos** puedes arrastrar uno o varios archivos, o usar **Pegar texto**. Cada archivo puede ocupar hasta 25 MB.
 
 | Tipo | Extensiones |
 |---|---|
@@ -17,9 +17,14 @@ Los archivos cifrados y los formatos antiguos (`.xls`, `.doc`, `.ppt`) se rechaz
 
 Si cargas varios archivos juntos forman un expediente: comparten etiquetas y se descargan en un solo `.zip`.
 
-### Nivel de ofuscación
+### Revisar o ir directo
 
-| | Micro | Medio (recomendado) | Macro |
+- **Sí, revisar primero** (recomendado): ves qué se oculta y lo cambias antes de descargar.
+- **No, ir directo:** eliges cuánto ocultar y la copia se descarga al momento. Nadie ha leído el texto: revísalo antes de enviarlo.
+
+### Cuánto ocultar
+
+| | Lo justo | Equilibrado | Máximo |
 |---|---|---|---|
 | Detección | Reglas exactas | Reglas y nombres en español | Reglas, nombres y modelo BETO local |
 | OCR | No | Sí | Sí |
@@ -27,33 +32,39 @@ Si cargas varios archivos juntos forman un expediente: comparten etiquetas y se 
 | Fechas | Se conservan | Se conservan | Solo el año |
 | Nombres repetidos | Etiquetas independientes | Misma etiqueta | Misma etiqueta |
 
+En la revisión de tablas, los mismos tres niveles están en **Cambiar todas a la vez**. Ahí deciden qué se hace con cada columna; no repiten la detección ni el OCR. La documentación técnica los llama Micro, Medio y Macro.
+
 Las credenciales (contraseñas, claves de API, tokens) se eliminan siempre y **no se pueden recuperar**.
 
-### Diccionario del caso
+### Más opciones
 
-Úsalo para nombres que el detector no puede conocer, como clientes o proyectos internos. Escribe una entidad por línea:
+**Nombres que siempre hay que ocultar.** Para nombres que el detector no puede conocer, como clientes o proyectos internos. Escribe uno por línea. Si quieres, indica el tipo y los alias:
 
 ```text
+Nébula Labs
 CLIENTE|Acme Servicios|Acme|ASSL
 PROYECTO|Proyecto Faro|Faro
 ```
 
-## 2. Elegir el flujo
+También puedes elegir cómo se buscan los nombres, activar la lectura de imágenes y preparar los recursos para trabajar sin conexión.
 
-**Modo rápido en 1 clic.** Aplica el nivel elegido y descarga el resultado sin pasar por la revisión. Es cómodo, pero nadie ha leído el texto: revisa la copia antes de enviarla.
+## 2. Revisar
 
-**Modo guiado.** Muestra cada columna o párrafo antes de generar la copia. En las tablas puedes elegir para cada columna:
+Lo que aparece en amarillo son etiquetas y columnas transformadas. En las tablas hay una fila por columna, con el dato real, lo que verá la IA y qué hacer:
 
 | Acción | Resultado |
 |---|---|
-| Conservar | Deja el valor, salvo los patrones confidenciales detectados dentro de él |
-| Etiquetar | Sustituye por una etiqueta como `[CLIENTE_1]` |
-| Vincular | Igual que etiquetar, y los nombres idénticos comparten etiqueta |
-| Escalar | Multiplica por un factor secreto y mantiene las proporciones |
-| Generalizar | Deja el año de una fecha o una franja de importe. No es reversible |
-| Ocultar o vaciar | Elimina el valor. No es reversible |
+| Dejar, salvo datos sensibles | Deja el valor, salvo los patrones confidenciales detectados dentro de él |
+| Cambiar por etiqueta | Sustituye por una etiqueta como `[CLIENTE_1]` |
+| Una etiqueta por nombre | Igual que la anterior, y los nombres idénticos comparten etiqueta |
+| Cambiar cifras en proporción | Multiplica por un factor secreto y mantiene las proporciones |
+| Solo el año, o una franja de importe | Pierde el detalle. No es reversible |
+| Vaciar las celdas | Elimina el valor. No es reversible |
+| Dejar exactamente como está | Copia todo, incluidos los datos sensibles que contenga |
 
-En texto libre puedes seleccionar cualquier fragmento para ocultarlo o etiquetar todas sus apariciones.
+En texto libre, pulsa **Ocultar las coincidencias** y lee lo que queda. Si falta algo, selecciónalo en el original para ocultarlo o etiquetar todas sus apariciones.
+
+**Revisar celda por celda** (o **Revisión detallada**) permite decidir dato a dato, buscar en todo el expediente y filtrar lo pendiente.
 
 ## 3. Descargar el resultado
 
@@ -66,16 +77,16 @@ Si aparece un bloqueo, Pliego ha encontrado en la copia un dato marcado para ocu
 
 El mapa relaciona cada etiqueta con su dato real. **Sin él no podrás restaurar la respuesta después de cerrar el caso.**
 
-1. Pulsa **Guardar mapa de esta selección**.
+1. Pulsa **Guardar el mapa**.
 2. Elige una contraseña de al menos 10 caracteres. No se puede recuperar si la olvidas.
 3. Elige cuándo caduca: 1, 3 o 7 días, o nunca. Por defecto son 7 días.
 4. Si lo necesitas en otro equipo o después de que caduque, descarga la copia `.pliegomap`.
 
-La referencia del mapa se guarda sin cifrar. No escribas en ella datos confidenciales.
+El nombre del mapa se guarda sin cifrar. No escribas en ella datos confidenciales.
 
 ## 5. Restaurar la respuesta
 
-Con el caso abierto, usa **Restaurar respuesta**. Si lo cerraste, entra en **Restaurar desde IA**, elige o importa el mapa y escribe la contraseña.
+Con el caso abierto, usa **Restaurar respuesta**. Si lo cerraste, entra en **Restaurar datos**, en la cabecera, elige o importa el mapa y escribe la contraseña.
 
 Puedes pegar el texto del chat o subir el archivo que devolvió la IA: `.xlsx`, `.xlsm`, `.docx`, `.pptx`, `.pdf`, `.csv`, `.tsv`, `.txt`, `.md` o `.json`.
 

@@ -41,7 +41,7 @@ Documento o texto restaurado con los datos reales + aportación de la IA
 
 - **Ejecución 100 % local y sin red:** todo el parseo, detección, OCR, redacción de píxeles, transformación, validación y cifrado se ejecuta en el navegador del usuario bajo política CSP estricta (`default-src 'none'`), sin backend ni telemetría.
 - **Flujo rápido en 1 clic (sin pantalla de mapeo) y perfiles Micro / Medio / Macro:**
-  - Selector **"Nivel de ofuscación"** (`Micro` / `Medio` / `Macro`, definido en `src/core/profiles.ts`), checkbox **"Modo rápido en 1 clic"** y botón **"Ofuscar directamente (sin mapeo)"** tanto para archivos como para texto pegado.
+  - Opción **«No, ir directo»** con tres niveles: **Lo justo**, **Equilibrado** y **Máximo** (`micro` / `medio` / `macro` en `src/core/profiles.ts`), tanto para archivos como para texto pegado.
   - Ejecuta mediante el comando `op: "quickObfuscate"` del Web Worker la detección, aplicación de políticas del perfil, validación `OutputGuard`, reescritura en formato original (o `.zip` multi-documento) y salto directo a Stage 2 (Resultado) sin pasar por la pantalla de revisión/mapeo.
 - **Ingesta multi-formato (hasta 25 MiB por archivo) y expedientes multi-documento:**
   - Soporte verificado para `.xlsx`, **`.xlsm`** (con purga automática de macros `xl/vbaProject.bin` al exportar a `.xlsx` limpio), `.docx`, **`.pptx`** (diapositivas en orden real, tablas, notas del presentador, gráficos, libros incrustados y OCR offline de `ppt/media/*`), `.pdf` (nativo y escaneado), `.csv`, `.tsv`, `.txt`, `.md`, `.json`, `.eml`, imágenes (`.png`, `.jpg`, `.jpeg`, `.webp`) y texto pegado.
@@ -83,7 +83,7 @@ Documento o texto restaurado con los datos reales + aportación de la IA
 | Perfil | Objetivo principal | Funcionalidades clave utilizadas |
 |---|---|---|
 | **Consultor / Analista de negocio** | Preparar Excels, PowerPoints, Word, PDFs o correos de cliente para analizarlos con IA y recuperar resultados reales. | Niveles Micro/Medio/Macro, revisión por columnas, etiquetas semánticas, escalado proporcional, Vía 1 in-place y `.pliegomap` con TTL. |
-| **Usuario de consulta rápida (1 clic)** | Proteger un documento o extracto en segundos sin revisar columna a columna ni configurar mapas. | Modo rápido en 1 clic (`quickObfuscate`), selector Micro/Medio/Macro, validación `OutputGuard` automática y descarga/copia directa. |
+| **Usuario de consulta rápida (1 clic)** | Proteger un documento o extracto en segundos sin revisar columna a columna ni configurar mapas. | Opción «No, ir directo» (`quickObfuscate`), niveles Lo justo/Equilibrado/Máximo, validación `OutputGuard` automática y descarga/copia directa. |
 | **Gestor de expedientes (Legal / Compras / RRHH)** | Proteger simultáneamente varios documentos de un mismo caso manteniendo coherencia de etiquetas entre contrato, presentación, facturas y anexos. | Expedientes multi-documento (`addFiles`), diccionario compartido, exportación en `.zip`, búsqueda y filtros globales. |
 | **Responsable de Cumplimiento / DPO / Seguridad** | Auditar que ningún dato sensible sale del equipo local, que los mapas caducan automáticamente y que las cabeceras/cifrado cumplen estándares corporativos. | CSP estricta (`default-src 'none'`), `OutputGuard`, caducidad TTL (1/3/7 días) y purga total en 2 pasos, cifrado AES-GCM 256 y borrado EXIF/XMP. |
 | **Arquitecto / Equipo TI Minsait** | Publicar Pliego en Azure Static Web Apps con Entra ID e integrar el servidor MCP local con Azure OpenAI en IDEs/asistentes corporativos. | `public/staticwebapp.config.json`, `.github/workflows/azure-static-web-apps.yml`, `mcp/pliego-mcp.mjs` y suite completa de 148 + 38 tests. |
@@ -97,7 +97,7 @@ Documento o texto restaurado con los datos reales + aportación de la IA
 Disponible directamente desde la pantalla de **Entrada (`ImportStage`)** tanto para archivos como para texto pegado:
 
 1. El usuario selecciona el **Nivel de ofuscación** (`Micro`, `Medio` o `Macro`).
-2. Activa la casilla **"Modo rápido en 1 clic"** (o pulsa **"Ofuscar directamente (sin mapeo)"**).
+2. Elige **«No, ir directo»** y cuánto ocultar.
 3. El Web Worker ejecuta el comando `op: "quickObfuscate"`:
    - Parsea el documento (o expediente multi-documento) y ejecuta detección según el perfil seleccionado (`rules`, `fast` u `onnx` + OCR si aplica).
    - Deriva automáticamente las políticas de columnas mediante `choicesForProfile()` respetando invariantes de seguridad (`SECRETO` siempre suprimido).
@@ -107,7 +107,7 @@ Disponible directamente desde la pantalla de **Entrada (`ImportStage`)** tanto p
 
 ### 4.2 Flujo Guiado Reversible (4 etapas) — *Implementado*
 
-1. **Etapa 0 · Entrada (`ImportStage`):** carga de uno o varios archivos (hasta 25 MiB) o pegado de texto, selección de perfil (`Micro` / `Medio` / `Macro`) o ajuste fino de NER/OCR, diccionario de alias y pestaña **Restaurar desde IA** en primer plano.
+1. **Etapa 0 · Entrada (`ImportStage`):** carga de uno o varios archivos (hasta 25 MiB) o pegado de texto, elección entre revisar o ir directo, y «Más opciones» para la búsqueda de nombres, el OCR y los nombres propios del caso. **Restaurar datos** está en la cabecera.
 2. **Etapa 1 · Revisión (`ColumnReview`, `TextReview`, `DetailedReview`, `NumberReview`):**
    - Revisión tabular por columnas (*Original local → Ejemplo de copia*) con políticas `keep`, `label`, `link`, `scale`, `generalize` y `omit`.
    - Revisión avanzada por bloques en prosa, diapositivas y expedientes multi-documento con búsqueda global, filtros (`all`, `pending`, `findings`, `clean`, `ocr`), marcado manual (`labelTerm`/`labelAll`), conflictos solapados y avisos de cobertura.
@@ -139,7 +139,7 @@ Disponible directamente desde la pantalla de **Entrada (`ImportStage`)** tanto p
 
 ## 6. Niveles de ofuscación implementados: Micro, Medio y Macro (`src/core/profiles.ts`)
 
-Los tres perfiles definidos en `PROFILES` y aplicados mediante `choicesForProfile()` están disponibles en la interfaz de Entrada (tanto en Modo Guiado como en Modo Rápido en 1 clic) y en el servidor MCP:
+Los tres perfiles definidos en `PROFILES` y aplicados mediante `choicesForProfile()` están disponibles en la interfaz (al ir directo y, durante la revisión de tablas, en «Cambiar todas a la vez») y en el servidor MCP:
 
 | Dimensión | `micro` · Solo patrones críticos | `medio` · Recomendado (Estándar Consultoría) | `macro` · Máxima privacidad |
 |---|---|---|---|

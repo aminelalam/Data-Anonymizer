@@ -54,7 +54,7 @@ test("flujo completo round-trip: Excel original ofuscado, copia cifrada .pliegom
   // 2. Download full in-place obfuscated Excel preserving both sheets + formulas
   const dlObf = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Descargar Excel original ofuscado (.xlsx)" })
+    .getByRole("button", { name: "Descargar Excel ofuscado (.xlsx)" })
     .click();
   const obfFile = await dlObf;
   expect(obfFile.suggestedFilename()).toBe("nominas-q4-ofuscado.xlsx");
@@ -74,10 +74,10 @@ test("flujo completo round-trip: Excel original ofuscado, copia cifrada .pliegom
 
   // 3. Save map with custom label and download encrypted .pliegomap backup
   await page
-    .getByRole("button", { name: "Guardar mapa de esta selección" })
+    .getByRole("button", { name: "Guardar el mapa" })
     .click();
   await page
-    .getByLabel("Referencia del mapa (opcional)")
+    .getByLabel("Nombre para reconocerlo (opcional)")
     .fill("Auditoría Q4");
   const password = "ClaveSeguraDePrueba2026";
   await page.getByLabel("Contraseña del nuevo mapa").fill(password);
@@ -97,7 +97,8 @@ test("flujo completo round-trip: Excel original ofuscado, copia cifrada .pliegom
   // 4. Close case, reload, delete from IndexedDB, then re-import .pliegomap!
   await page.getByRole("button", { name: "Cerrar caso" }).click();
   await page.reload();
-  await page.getByRole("button", { name: "Abrir un mapa guardado" }).click();
+  await page.getByRole("button", { name: "Restaurar datos" }).click();
+  await page.getByText(/Gestionar mapas guardados/).click();
   await page.getByRole("button", { name: "Eliminar este mapa" }).click();
   await page.getByRole("button", { name: "Confirmar eliminación" }).click();
   await expect(
@@ -132,7 +133,6 @@ test("flujo completo round-trip: Excel original ofuscado, copia cifrada .pliegom
   });
 
   // 6. Upload AI-edited Excel directly in the document-restore dropzone!
-  await page.getByRole("tab", { name: /Insertar documento/ }).click();
   await page
     .getByLabel("Documento modificado para restaurar")
     .setInputFiles({

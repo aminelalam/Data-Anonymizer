@@ -30,7 +30,7 @@ Documento o texto restaurado con los datos reales + cambios de la IA
 ## Funcionalidades principales
 
 - **100 % local y privado**: todo corre en tu navegador mediante Web Workers y WebAssembly bajo una política CSP estricta (`default-src 'none'`, cero peticiones externas).
-- **Modo rápido en 1 clic**: elige un nivel (**Micro**, **Medio** o **Macro**) y descarga la copia sin pasar por la revisión.
+- **Revisar o ir directo**: revisa la propuesta antes de descargar, o elige cuánto ocultar (**Lo justo**, **Equilibrado** o **Máximo**) y descarga al momento.
 - **Múltiples formatos**: `.xlsx`, `.xlsm` (se exporta sin macros), `.docx`, `.pptx`, `.pdf` (nativo y escaneado), `.csv`, `.tsv`, `.txt`, `.md`, `.json`, `.eml` e imágenes (`.png`, `.jpg`, `.jpeg`, `.webp`).
 - **Conservación del formato original**:
   - **Excel (`.xlsx`)**: reescritura in-place manteniendo hojas, estilos, anchos y fórmulas seguras (`SUM`, ratios, referencias entre hojas), limpiando comentarios y metadatos de autor.
@@ -82,12 +82,12 @@ Abre **http://127.0.0.1:4173/** en tu navegador.
 
 ## Uso rápido en 4 pasos
 
-1. **Entrada**: arrastra uno o varios archivos (o pega texto), elige el nivel de detección NER y si quieres OCR offline. Si ya tienes un archivo devuelto por la IA, entra directamente en la pestaña **Restaurar desde IA**.
+1. **Documento**: en **Ocultar datos**, arrastra uno o varios archivos o pega texto. La búsqueda de nombres, el OCR y los nombres propios del caso están en **Más opciones**.
 2. **Revisión**:
-   - En tablas/Excel, cada columna muestra el **Original local → Ejemplo de copia**. Por defecto las columnas generales conservan su valor (sustituyendo patrones confidenciales detectados), los identificadores se etiquetan automáticamente y las credenciales se vacían. En columnas numéricas puedes elegir **Conservar**, **Escalar proporcionalmente** u **Ocultar / vaciar**.
+   - En tablas/Excel, cada columna muestra el dato real, lo que verá la IA (en amarillo si cambia) y qué hacer. Por defecto las columnas generales conservan su valor (sustituyendo patrones confidenciales detectados), los identificadores se etiquetan automáticamente y las credenciales se vacían. En columnas numéricas puedes dejar el valor, cambiar las cifras en proporción o vaciar las celdas.
    - En documentos de prosa o expedientes multi-documento, puedes revisar bloque a bloque, buscar globalmente, filtrar pendientes o etiquetar un término en todo el expediente.
-3. **Resultado**: descarga el archivo completo en formato original (**Vía 1**: `.xlsx`, `.docx`, `.pdf` o `.zip`) o copia/exporta un rango concreto (**Vía 2**). Guarda la clave cifrada (**Guardar mapa** / `.pliegomap`) para poder restaurar después.
-4. **Restauración**: pega la respuesta del chat o sube el documento modificado por la IA en **Restaurar respuesta** / **Restaurar desde IA** para recuperar los nombres, códigos y cifras originales.
+3. **Copia lista**: descarga el archivo completo en su formato o copia solo un rango. Pulsa **Guardar el mapa** para poder restaurar después.
+4. **Restauración**: pega la respuesta del chat o sube el documento modificado por la IA en **Restaurar datos** para recuperar los nombres, códigos y cifras originales.
 
 ---
 
@@ -114,7 +114,7 @@ src/
 ├── core/            # Motor de casos, revisión por columnas, escalado, OutputGuard y mapas
 ├── detectors/       # Reglas españolas/secretos, NER Nivel 1 (INE) y NER Nivel 2 (BETO ONNX)
 ├── hooks/           # Comunicación tipada con el Web Worker
-├── ui/              # Interfaz modular en React (Entrada, Revisión, Resultado, Restauración)
+├── ui/              # Interfaz modular en React (documento, revisión, copia y restauración)
 ├── ooxml-rewrite.ts # Reescritura y restauración in-place para .xlsx, .docx y .pptx
 ├── image-rewrite.ts # Redacción destructiva de píxeles en imágenes
 ├── local-maps.ts    # Mapas cifrados en IndexedDB, con caducidad

@@ -9,7 +9,7 @@ test("revisión, copia exacta, restauración y cambio de decisión", async ({
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  await page.getByRole("button", { name: "Texto pegado" }).click();
+  await page.getByRole("button", { name: "Pegar texto" }).click();
   await page
     .getByLabel("Texto para analizar")
     .fill("Contacto: ejemplo@example.invalid");
@@ -60,6 +60,7 @@ for (const name of [
 ]) {
   test("lectura sin red tras precarga: " + name, async ({ page, context }) => {
     await page.goto("/");
+    await page.getByText("Más opciones").click();
     await page.getByRole("button", { name: "Preparar recursos" }).click();
     await expect(
       page.getByRole("button", { name: "Recursos preparados" }),
@@ -70,7 +71,7 @@ for (const name of [
     await context.setOffline(true);
     await page.locator("input[type=file]").setInputFiles(fixture(name));
     await expect(
-      page.getByRole("heading", { name: "Revisar contenido" }),
+      page.getByRole("heading", { name: "Revisa lo que verá la IA" }),
     ).toBeVisible();
     await page
       .getByRole("button", {
@@ -108,7 +109,7 @@ for (const name of [
     await expect(page.locator("pre").last()).toHaveText("[DESCONOCIDO_99]");
     await page.getByRole("button", { name: "Cerrar caso" }).click();
     await expect(
-      page.getByRole("heading", { name: "Preparar documento" }),
+      page.getByRole("heading", { name: "Usa la IA sin enseñar tus datos" }),
     ).toBeVisible();
   });
 }
@@ -127,6 +128,7 @@ test("cobertura de red con señuelos y estado tras cierre", async ({
   expect(response?.headers()["content-security-policy"]).toContain(
     "default-src 'none'",
   );
+  await page.getByText("Más opciones").click();
   await page.getByRole("button", { name: "Preparar recursos" }).click();
   await expect(
     page.getByRole("button", { name: "Recursos preparados" }),

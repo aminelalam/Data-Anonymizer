@@ -25,6 +25,12 @@ permissions:
 # sirve únicamente archivos estáticos bajo las cabeceras de public/staticwebapp.config.json
 # (CSP estricta con 'wasm-unsafe-eval', connect-src 'self' y SSO opcional con Entra ID).
 
+# Si el token no está configurado, el workflow compila y verifica igualmente y
+# omite solo el despliegue, dejando un aviso en el resumen de la ejecución.
+
+env:
+  SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+
 jobs:
   build_and_deploy:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action != 'closed')
@@ -71,11 +77,16 @@ jobs:
           }
           echo "Verificación correcta: dist/staticwebapp.config.json (${CONFIG_SIZE} bytes) listo para despliegue."
 
+      - name: Avisar si falta el token de despliegue
+        if: env.SWA_TOKEN == ''
+        run: echo "::warning::Despliegue en Azure Static Web Apps omitido, falta el secreto AZURE_STATIC_WEB_APPS_API_TOKEN."
+
       - name: Desplegar dist/ en Azure Static Web Apps
         id: deploy
+        if: env.SWA_TOKEN != ''
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
           app_location: "dist"
@@ -89,7 +100,8 @@ jobs:
     name: Limpiar entorno preview de PR
     steps:
       - name: Cerrar entorno temporal en Azure Static Web Apps
+        if: env.SWA_TOKEN != ''
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
           action: "close"

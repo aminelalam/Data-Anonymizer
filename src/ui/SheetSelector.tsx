@@ -53,11 +53,11 @@ export function SheetSelector({
   }
   const full = area && initialRange(area);
   return (
-    <div>
-      <div className="bar">
+    <div className="sheet-selector">
+      <div className="row start">
         <button
           type="button"
-          className="btn-sm"
+          className="small"
           disabled={!full || full.limited}
           onClick={() => full && onSelect(full.range)}
         >
@@ -70,7 +70,7 @@ export function SheetSelector({
         )}
         <button
           type="button"
-          className="btn-sm"
+          className="small"
           onClick={() => {
             const start = /^([A-Z]+)([1-9]\d*)/i.exec(range.trim());
             const column =
@@ -95,15 +95,14 @@ export function SheetSelector({
         </button>
       </div>
       {error && (
-        <p role="alert" className="error-msg">
+        <p role="alert" className="status bad">
           {error}
         </p>
       )}
       {view.length > 0 && (
         <>
-          <p>
-            Selecciona una celda. Mantén Mayús al seleccionar la segunda para
-            extender el rango.
+          <p className="hint">
+            Pulsa la primera celda y, con Mayús apretada, la última.
           </p>
           <div className="scroll">
             <table>
@@ -146,10 +145,10 @@ export function SheetSelector({
               </tbody>
             </table>
           </div>
-          <div className="bar">
+          <div className="row start">
             <button
               type="button"
-              className="btn-sm"
+              className="small"
               disabled={top <= 1}
               onClick={() => load(Math.max(1, top - 8), left)}
             >
@@ -157,7 +156,7 @@ export function SheetSelector({
             </button>
             <button
               type="button"
-              className="btn-sm"
+              className="small"
               disabled={top + 8 > rows}
               onClick={() => load(top + 8, left)}
             >
@@ -165,7 +164,7 @@ export function SheetSelector({
             </button>
             <button
               type="button"
-              className="btn-sm"
+              className="small"
               disabled={left <= 1}
               onClick={() => load(top, Math.max(1, left - 6))}
             >
@@ -173,7 +172,7 @@ export function SheetSelector({
             </button>
             <button
               type="button"
-              className="btn-sm"
+              className="small"
               disabled={left + 6 > cols}
               onClick={() => load(top, left + 6)}
             >

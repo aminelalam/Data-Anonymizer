@@ -1,7 +1,15 @@
 import { useRef } from "react";
 import type { DocumentSummary } from "../protocol";
-import { IconFolder, IconPlus } from "./Icons";
+import { IconFile, IconFolder, IconPlus } from "./Icons";
+import { ACCEPTED_FILES } from "./ImportStage";
 
+function status(d: DocumentSummary) {
+  return d.pendingCount > 0
+    ? `${d.pendingCount} ${d.pendingCount === 1 ? "pendiente" : "pendientes"}`
+    : "revisado";
+}
+
+/** Documentos abiertos. Con varios, permite filtrar por documento. */
 export function DossierStrip({
   documents,
   activeDocId,
@@ -17,54 +25,57 @@ export function DossierStrip({
 }) {
   const addRef = useRef<HTMLInputElement>(null);
   if (!documents.length) return null;
+  const several = documents.length > 1;
 
   return (
-    <section className="dossier-strip" aria-label="Documentos del expediente">
-      <div className="dossier-main">
-        <span className="dossier-title">
-          <IconFolder size={15} />
-          <strong>
-            Expediente ({documents.length}{" "}
-            {documents.length === 1 ? "documento" : "documentos"})
+    <section className="dossier" aria-label="Documentos del expediente">
+      {several ? (
+        <>
+          <strong className="dossier-name">
+            <IconFolder size={17} />
+            <span>Expediente ({documents.length} documentos)</span>
           </strong>
-        </span>
-        <div className="dossier-pills">
-          {onSelectDoc && documents.length > 1 && (
-            <button
-              type="button"
-              className={activeDocId === "" ? "pill active" : "pill"}
-              onClick={() => onSelectDoc("")}
-            >
-              Todos
-            </button>
+          {onSelectDoc && (
+            <div className="pills">
+              <button
+                type="button"
+                className="pill"
+                aria-pressed={activeDocId === ""}
+                onClick={() => onSelectDoc("")}
+              >
+                Todos
+              </button>
+              {documents.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className="pill"
+                  aria-pressed={activeDocId === d.id}
+                  onClick={() => onSelectDoc(d.id)}
+                >
+                  <span>{d.name}</span>
+                  <small>{status(d)}</small>
+                </button>
+              ))}
+            </div>
           )}
-          {documents.map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              disabled={!onSelectDoc}
-              className={activeDocId === d.id ? "pill active" : "pill"}
-              onClick={() => onSelectDoc?.(d.id)}
-            >
-              <span>{d.name}</span>
-              <small>
-                {d.ocrUsed ? "OCR · " : ""}
-                {d.pendingCount > 0 ? `${d.pendingCount} pend.` : "revisado"}
-              </small>
-            </button>
-          ))}
-        </div>
-      </div>
+        </>
+      ) : (
+        <strong className="dossier-name">
+          <IconFile size={17} />
+          <span>{documents[0]!.name}</span>
+        </strong>
+      )}
       {onAddFiles && (
         <>
           <button
             type="button"
-            className="quiet btn-sm"
+            className="quiet small"
             disabled={busy}
             onClick={() => addRef.current?.click()}
           >
-            <IconPlus size={14} />
-            <span>Añadir archivos al expediente</span>
+            <IconPlus size={15} />
+            <span>Añadir otro archivo</span>
           </button>
           <input
             ref={addRef}
@@ -72,7 +83,7 @@ export function DossierStrip({
             hidden
             multiple
             aria-label="Añadir más archivos al expediente"
-            accept=".txt,.csv,.tsv,.md,.json,.xlsx,.pdf,.eml,.docx,.png,.jpg,.jpeg,.webp"
+            accept={ACCEPTED_FILES}
             onChange={(e) => {
               const files = Array.from(e.target.files ?? []);
               e.target.value = "";

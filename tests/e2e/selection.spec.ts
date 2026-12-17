@@ -99,7 +99,7 @@ test("cancelación y rendimiento del libro de 5000 registros", async ({
     const t = Date.now();
     await file.setInputFiles(fixture("volumen.xlsx"));
     await expect(
-      page.getByRole("heading", { name: "Revisar contenido" }),
+      page.getByRole("heading", { name: "Revisa lo que verá la IA" }),
     ).toBeVisible({ timeout: 30000 });
     times.push(Date.now() - t);
     await page

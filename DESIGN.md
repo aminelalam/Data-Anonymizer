@@ -1,50 +1,63 @@
-# Design System: Pliego · Ofuscador Local de Documentos
+# Diseño de la interfaz
 
-## 1. Visual Theme & Atmosphere
+## La idea
 
-**Pliego** is an archival-grade, zero-telemetry local document privacy instrument built for legal, financial, HR, and consulting teams preparing real files (`.xlsx`, `.docx`, `.pdf`, `.eml`, `.csv`, scanned images, `.zip` dossiers) before sharing them with external AI tools — and restoring original entities afterward via AES-GCM encrypted maps.
+Pliego tapa datos en un documento y después los destapa. La interfaz usa dos colores de papelería, cada uno con un solo significado:
 
-- **Mood:** Calm, clear, bright Swiss-editorial precision. Warm archival paper surfaces, crisp pure white folio cards, deep botanical forest accent, and monospace semantic redaction tokens.
-- **Density:** Daily App Balanced (`5/10`) in Entrada and Resultado; Focused Analytical (`6.5/10`) in Revisión por columnas and Revisión detallada.
-- **Variance:** Asymmetric functional hierarchy (`5/10`) — a `1.65 : 1` primary-folio + contextual-companion split on Stage 0, shifting to a unified full-alignment `1120px` workspace grid on Stages 1 and 2.
-- **Motion:** Restrained tactile physics (`4/10`) — crisp `150ms–220ms` decelerated transitions (`cubic-bezier(0.2, 0, 0, 1)`), tactile `0.97` press scale, gated under `@media (prefers-reduced-motion: no-preference)`.
-- **Strict Security Constraint:** 100% offline-ready under `Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:;`. Zero external CDNs, zero inline `style=""` attributes, zero unrequested browser storage writes.
+- **Azul bolígrafo:** lo que puedes pulsar.
+- **Amarillo rotulador:** lo que Pliego ha cambiado en tu documento.
 
----
+El amarillo no se usa para avisos, adornos ni botones. Si aparece en otro sitio, deja de significar algo.
 
-## 2. Color Palette & Semantic Roles
+## Decisiones de uso
 
-All colors are calibrated for WCAG 2.2 AA/AAA legibility (`>= 4.5:1` body text, `>= 3:1` UI boundaries and focus indicators).
+1. **Dos tareas, dos entradas.** «Ocultar datos» y «Restaurar datos» están siempre en la cabecera. Restaurar es la mitad del producto, no una opción secundaria.
+2. **Una acción principal por tarjeta o paso.** Es el único botón relleno. Los formatos de descarga menos usados son enlaces.
+3. **Revisar es lo predeterminado.** El modo directo existe, pero hay que elegirlo, y avisa de que nadie ha leído la copia.
+4. **Lo técnico va en «Más opciones».** Se describe por lo que hace: «Búsqueda a fondo, con IA en tu equipo», no «BETO ONNX int8».
+5. **Una fila por columna.** El dato real, lo que verá la IA y la decisión se leen de izquierda a derecha. La explicación aparece al cambiar la propuesta; para lectores de pantalla está siempre.
+6. **El mapa se guarda junto a la descarga.** Sin él no se puede restaurar, así que no puede quedar al final de la página.
+7. **La acción para seguir no se pierde de vista.** En la revisión, la barra inferior queda fija.
 
-### Surface & Neutral Ramp (Warm Archival Paper)
-- **Archival Paper (`#F6F5F0`)** — `--surface-canvas` · Primary page background and solid sticky header.
-- **Pure Folio (`#FFFFFF`)** — `--surface-elevated` · Elevated primary workspace cards, inputs, tables, and sticky confirmation footer.
-- **Vellum Tint (`#EFECE4`)** — `--surface-subtle` · Contextual companion sidebar, table headers, and segmented tab tracks.
-- **Paper Well (`#F4F2EC`)** — `--surface-well` · Dropzone interior, comparison strips, and code blocks.
-- **Hairline Rule (`#DFDCD2`)** — `--border-subtle` · Structural card edges and table dividers.
-- **Control Stroke (`#C2BEB1`)** — `--border-control` · Interactive borders for inputs, selects, and secondary buttons.
+## Vocabulario
 
-### Ink Ramp (Never Pure Black)
-- **Charcoal Ink (`#181A18`)** — `--ink-primary` · Headings, primary labels, data values (`16.8:1` on Pure Folio).
-- **Slate Graphite (`#454C47`)** — `--ink-secondary` · Body copy and descriptions (`8.6:1` on Pure Folio).
-- **Muted Pewter (`#5E6660`)** — `--ink-muted` · Captions, row counters, column letters (`5.7:1` on Pure Folio).
+Se usa la misma palabra en los botones, los avisos y el manual.
 
-### Brand Accent Ramp (Single Primary Accent: Deep Archival Forest)
-- **Deep Archival Forest (`#1A4D3E`)** — `--accent-solid` · Singular primary CTA fill, active step badge, active pill filter, and focus ring (`9.7:1` with Pure Folio text).
-- **Deep Canopy (`#133A2E`)** — `--accent-hover` · Primary CTA hover/active fill.
-- **Botanical Wash (`#E9F3EF`)** — `--accent-soft` · Local-only security pill, semantic `[ETIQUETA_1]` redaction badges, active dropzone state, and Track 1 original-export card.
-- **Sage Hairline (`#B6D3C8`)** — `--accent-border` · Border for accent-tinted pills, tags, and featured export cards.
+| Se dice | No se dice |
+|---|---|
+| ocultar | anonimizar, transformar, redactar |
+| etiqueta | token, placeholder |
+| mapa | clave, bóveda, equivalencias cifradas |
+| restaurar | revertir, descifrar |
+| lo que verá la IA | salida, ejemplo de copia |
 
-### Functional Status Ramps
-- **Ochre Amber (`#7D4608` ink / `#FDF6E4` surface / `#E5C889` border)** — NER suggestions, coverage notices, and leak-conflict panels.
-- **Slate Cobalt (`#1E436B` ink / `#EDF3FA` surface / `#B9CEE6` border)** — Proportional numeric scaling (`×factor`) previews.
-- **Burgundy Rust (`#8E2424` ink / `#FDF0F0` surface / `#E6BABA` border)** — Destructive map deletion confirmation and omitted cell tags.
+## Color
 
----
+| Variable | Valor | Uso |
+|---|---|---|
+| `--bg` | `#f3f5f9` | Fondo de la página |
+| `--surface` | `#ffffff` | Tarjetas y campos |
+| `--sunken` | `#f7f8fb` | Cabeceras de tabla y texto original |
+| `--line` / `--line-strong` | `#dce1ea` / `#98a2b5` | Separadores / bordes de controles |
+| `--ink` / `--ink-2` | `#182033` / `#4b566b` | Texto principal / secundario |
+| `--pen` / `--pen-dark` | `#2a3f9d` / `#1d2e7a` | Acciones, foco y paso actual |
+| `--pen-soft` | `#e9edfb` | Al pasar por encima y confirmaciones |
+| `--marker` | `#ffe25c` | Datos cambiados |
+| `--alert-ink` / `--alert-bg` | `#8a3a10` / `#fff1e8` | Avisos y bloqueos |
+| `--danger` | `#a12622` | Borrar mapas |
 
-## 3. Typography Rules
+## Tipografía
 
-- **Primary Interface & Display:** `"Geist Variable"` (bundled locally via `@fontsource-variable/geist`).
-- **Monospace Data & Tokens:** `"Geist Mono Variable"` (bundled locally via `@fontsource-variable/geist-mono`).
-- **Prohibited:** `Inter`, generic serifs, `font-weight > 700`, italic text.
-- **Accessibility & Mobile Safety:** `1rem` (`16px`) on inputs/selects at `<= 640px`, `tabular-nums` on counters and tables, `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
+Geist para todo y Geist Mono para etiquetas, rangos y cifras transformadas. Van incluidas en el paquete.
+
+El título usa entre 1,75 y 2,5 rem según el ancho. Los campos suben a 16 px en móvil para que iOS no amplíe la página.
+
+## Movimiento
+
+Solo hay una animación decorativa: el rotulador que cubre los datos del ejemplo al abrir la página. Se desactiva con `prefers-reduced-motion`.
+
+## Restricciones
+
+- La CSP prohíbe estilos en línea, scripts en línea y recursos externos. Todo el estilo está en `src/style.css`.
+- Cada campo tiene una etiqueta visible o un nombre accesible. Las pruebas de extremo a extremo los usan: si cambias un texto, actualiza `tests/e2e/`.
+- No debe haber desplazamiento horizontal a 390 px. Las tablas anchas se desplazan dentro de su marco.

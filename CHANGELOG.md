@@ -11,6 +11,8 @@
 - Caducidad de los mapas guardados y borrado de todos a la vez.
 - Servidor MCP local con consulta opcional a Azure OpenAI.
 - Despliegue en Azure App Service y, de forma opcional, en Azure Static Web Apps.
+- Prueba de extremo a extremo del servidor MCP contra Azure OpenAI (`scripts/test-mcp-azure.mjs`) y sus resultados en `mcp/README.md`.
+- Niveles «Lo justo», «Equilibrado» y «Máximo» aplicables a todas las columnas de una tabla durante la revisión.
 - Manual de uso, arquitectura actual, despliegue, seguridad y guía de contribución.
 
 ### Corregido
@@ -20,6 +22,13 @@
 
 ### Cambiado
 
+- Interfaz rehecha desde cero:
+  - «Ocultar datos» y «Restaurar datos» están siempre en la cabecera.
+  - La entrada pide solo el documento y si quieres revisarlo. Lo técnico pasa a «Más opciones».
+  - La revisión de tablas usa una fila por columna. Lo transformado aparece en amarillo.
+  - La descarga y el guardado del mapa están juntos, al principio del resultado.
+  - Para restaurar, el texto y el documento comparten pantalla, sin pestañas.
+- Los nombres que siempre hay que ocultar se pueden escribir sin indicar su tipo.
 - `CODEOWNERS` ya no asigna la revisión obligatoria de una persona concreta.
 
 ## 0.1.0 · 2026-12-10

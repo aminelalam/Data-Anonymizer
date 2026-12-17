@@ -3,7 +3,8 @@ import type { Command, Reply, ReviewIssue } from "../protocol";
 
 export function useCaseWorker(onHardReset: () => void) {
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setText] = useState("");
+  const [failed, setFailed] = useState(false);
   const [progress, setProgress] = useState("");
   const [issue, setIssue] = useState<ReviewIssue>();
 
@@ -13,6 +14,12 @@ export function useCaseWorker(onHardReset: () => void) {
   const callbacks = useRef(new Map<number, (r: Reply) => void>());
   const urls = useRef(new Set<string>());
   const noticeRef = useRef<HTMLDivElement>(null);
+
+  /** `problem` separa los avisos de error de las confirmaciones. */
+  function setMessage(text: string, problem = false) {
+    setText(text);
+    setFailed(problem);
+  }
 
   function dispose() {
     epoch.current++;
@@ -49,7 +56,7 @@ export function useCaseWorker(onHardReset: () => void) {
         onHardReset();
         setBusy(false);
         setProgress("");
-        setMessage("El lector se ha detenido. Abre un caso nuevo.");
+        setMessage("El lector se ha detenido. Vuelve a abrir el documento.", true);
       };
     }
     const id = ++seq.current;
@@ -78,7 +85,10 @@ export function useCaseWorker(onHardReset: () => void) {
             ? (e as Error & { issue?: ReviewIssue }).issue
             : undefined;
         setIssue(problem);
-        setMessage(e instanceof Error ? e.message : "Operación interrumpida.");
+        setMessage(
+          e instanceof Error ? e.message : "Operación interrumpida.",
+          true,
+        );
         if (!problem) {
           requestAnimationFrame(() => {
             if (active === epoch.current) noticeRef.current?.focus();
@@ -111,6 +121,7 @@ export function useCaseWorker(onHardReset: () => void) {
     setBusy,
     message,
     setMessage,
+    failed,
     progress,
     issue,
     setIssue,

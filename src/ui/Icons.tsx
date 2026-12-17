@@ -33,41 +33,27 @@ function Svg({
   );
 }
 
-/** Custom geometric Pliego brand mark: archival folded sheet with a clean redaction bar */
-export function PliegoMark({ size = 22 }: { size?: number }) {
+/** Marca de Pliego: tres renglones, el del medio cubierto con rotulador. */
+export function PliegoMark({ size = 32 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
+      viewBox="0 0 32 32"
       aria-hidden="true"
       focusable="false"
     >
+      <rect width="32" height="32" rx="7" fill="#2a3f9d" />
       <path
-        d="M5 3.5A1.5 1.5 0 0 1 6.5 2h7.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12a1.5 1.5 0 0 1 .439 1.061V20.5A1.5 1.5 0 0 1 17.5 22h-11A1.5 1.5 0 0 1 5 20.5v-17Z"
-        stroke="currentColor"
-        strokeWidth={1.8}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14 2.5V6a1 1 0 0 0 1 1h3.5"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinejoin="round"
-      />
-      <rect x="8" y="10.25" width="8" height="2.75" rx="0.75" fill="currentColor" />
-      <path
-        d="M8.5 16h5.5M8.5 18.75h3.5"
-        stroke="currentColor"
-        strokeWidth={1.6}
+        d="M8 9h11M8 23h8"
+        stroke="#fff"
+        strokeWidth={2.4}
         strokeLinecap="round"
-        opacity="0.72"
       />
+      <rect x="6" y="12.5" width="20" height="7" rx="1.5" fill="#ffe25c" />
     </svg>
   );
 }
-
 export function IconShieldCheck({ size = 16, className }: IconProps) {
   return (
     <Svg size={size} className={className}>
@@ -220,8 +206,8 @@ export function IconSliders({ size = 16, className }: IconProps) {
   return (
     <Svg size={size} className={className}>
       <path d="M4 7h16M4 17h16" />
-      <circle cx="9" cy="7" r="2.25" fill="var(--surface-elevated)" />
-      <circle cx="15" cy="17" r="2.25" fill="var(--surface-elevated)" />
+      <circle cx="9" cy="7" r="2.25" fill="var(--surface)" />
+      <circle cx="15" cy="17" r="2.25" fill="var(--surface)" />
     </Svg>
   );
 }
@@ -286,18 +272,18 @@ export function IconClose({ size = 15, className }: IconProps) {
   );
 }
 
-/** Inline helper to render semantic redaction tokens like [CLIENTE_1] with refined monospace pill styling while preserving exact text content */
+/** Resalta las etiquetas ([CLIENTE_1]) sin alterar el texto. Los textos enormes se dejan sin resaltar para no crear miles de nodos. */
 const TOKEN_PATTERN = /(\[[A-ZÁÉÍÓÚÜÑ0-9_]+_\d+\])/g;
 
 export function TokenizedText({ text }: { text: string }) {
-  if (!text.includes("[")) return <>{text}</>;
+  if (!text.includes("[") || text.length > 60_000) return <>{text}</>;
   const parts = text.split(TOKEN_PATTERN);
   if (parts.length === 1) return <>{text}</>;
   return (
     <>
       {parts.map((part, idx) =>
         idx % 2 === 1 ? (
-          <span className="token-chip" key={idx}>
+          <span className="token" key={idx}>
             {part}
           </span>
         ) : (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Block } from "../adapters/types";
 import type { Decision, Finding } from "../core";
 import type { NerMode } from "../detectors/ner-provider";
@@ -16,6 +16,12 @@ function humanEvidence(items: string[]): string {
   return (readable.length ? readable : items).join(" · ");
 }
 
+const QUICK_DECISIONS = [
+  ["replace", "Etiquetar"],
+  ["keep", "Conservar"],
+  ["suppress", "Suprimir"],
+] as const;
+
 export function DetailedReview({
   page,
   busy,
@@ -25,6 +31,7 @@ export function DetailedReview({
   onApprove,
   onAddFiles,
   onBackToGuided,
+  tools,
 }: {
   page: Page;
   busy: boolean;
@@ -34,6 +41,7 @@ export function DetailedReview({
   onApprove: () => void;
   onAddFiles: (files: File[]) => void;
   onBackToGuided?: () => void;
+  tools?: ReactNode;
 }) {
   const [manual, setManual] = useState("PERSONA");
   const [column, setColumn] = useState(false);
@@ -117,59 +125,39 @@ export function DetailedReview({
   }
 
   return (
-    <>
-      <div className="stage-utilities">
-        <DossierStrip
-          documents={page.documents}
-          activeDocId={page.filterDocId}
-          onSelectDoc={
-            page.documents.length > 1
-              ? (docId) => applySearch(searchInput, page.filter, docId)
-              : undefined
-          }
-          onAddFiles={onAddFiles}
-          busy={busy}
-        />
-      </div>
+    <section className="guide">
+      <DossierStrip
+        documents={page.documents}
+        activeDocId={page.filterDocId}
+        onSelectDoc={
+          page.documents.length > 1
+            ? (docId) => applySearch(searchInput, page.filter, docId)
+            : undefined
+        }
+        onAddFiles={onAddFiles}
+        busy={busy}
+      />
 
       <section
-        className="panel detailed-deck"
+        className="card detailed-deck"
         aria-label="Buscar y filtrar bloques"
       >
-        <div className="detailed-top-bar">
-          <div className="detailed-stats">
-            {onBackToGuided && (
-              <button
-                type="button"
-                className="quiet btn-sm"
-                onClick={onBackToGuided}
-              >
-                <IconArrowLeft size={14} />
-                <span>Volver a vista guiada</span>
-              </button>
-            )}
-            <strong>{page.total} bloques</strong>
-            <span className={"pending-badge" + (pending ? "" : " clear")}>
+        <div className="row">
+          <div className="row start">
+            <strong>
+              {page.total} {page.total === 1 ? "bloque" : "bloques"}
+            </strong>
+            <span className={"count" + (pending ? " open" : "")}>
               {!pending && !page.findings.length && page.revision === 0
                 ? "0 coincidencias con las reglas activas"
-                : pending + " pendientes"}
+                : pending === 1
+                  ? "1 pendiente"
+                  : pending + " pendientes"}
             </span>
           </div>
-
-          <div className="detailed-actions">
-            {pending > 0 && (
-              <button
-                type="button"
-                className="btn-sm"
-                disabled={busy}
-                onClick={() => onCommand({ op: "suggest" })}
-              >
-                Sustituir {pending} pendientes
-              </button>
-            )}
+          <div className="row start">
             <button
               type="button"
-              className="btn-sm"
               disabled={busy || !pending}
               onClick={() =>
                 onCommand({ op: "page", offset: 0, nextPending: true })
@@ -177,202 +165,183 @@ export function DetailedReview({
             >
               Ir al pendiente
             </button>
-            <button
-              type="button"
-              className="primary"
-              disabled={
-                busy ||
-                !!pending ||
-                !page.total ||
-                (page.hasProse && !readProse)
-              }
-              onClick={onApprove}
-            >
-              <span>Aprobar y transformar</span>
-              <IconArrowRight size={15} />
-            </button>
-          </div>
-        </div>
-
-        {page.hasProse && (
-          <label className="ack">
-            <input
-              type="checkbox"
-              checked={readProse}
-              onChange={(e) => setReadProse(e.target.checked)}
-            />
-            <span>He leído el texto que sigue visible.</span>
-          </label>
-        )}
-
-        <div className="search-row">
-          <label>
-            Buscar en todo el expediente
-            <span className="search-input-wrap">
-              <IconSearch size={15} />
-              <input
-                type="search"
-                placeholder="Buscar nombre, DNI, correo, cifra o ubicación…"
-                value={searchInput}
-                onChange={(e) => {
-                  setSearchInput(e.target.value);
-                  applySearch(e.target.value);
-                }}
-              />
-            </span>
-          </label>
-          <label>
-            Motor NER
-            <span className="select-wrap">
-              <select
-                aria-label="Cambiar motor NER"
-                value={page.nerMode}
-                onChange={(e) =>
-                  onCommand({
-                    op: "setNerMode",
-                    nerMode: e.target.value as NerMode,
-                  })
-                }
-              >
-                <option value="fast">Nivel 1 · Rápido español</option>
-                <option value="onnx">Nivel 2 · IA BETO ONNX</option>
-                <option value="rules">Solo reglas</option>
-              </select>
-              <IconChevronDown size={15} className="select-chevron" />
-            </span>
-          </label>
-        </div>
-
-        <div className="detailed-tools-row">
-          <div
-            className="filter-pills"
-            role="group"
-            aria-label="Filtros rápidos"
-          >
-            {(
-              [
-                ["all", "Todos"],
-                ["pending", "Pendientes"],
-                ["findings", "Con hallazgos"],
-                ["clean", "Sin hallazgos"],
-                ...(page.ocrUsed ? ([["ocr", "OCR"]] as const) : []),
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                className={page.filter === id ? "pill active" : "pill"}
-                onClick={() => applySearch(searchInput, id)}
-              >
-                {label}
-              </button>
-            ))}
-            {(searchInput || page.filter !== "all" || page.filterDocId) && (
+            {pending > 0 && (
               <button
                 type="button"
-                className="quiet btn-sm"
-                onClick={() => {
-                  setSearchInput("");
-                  applySearch("", "all", "");
-                }}
+                className="primary"
+                disabled={busy}
+                onClick={() => onCommand({ op: "suggest" })}
               >
-                Limpiar filtros ({shownTotal}/{page.total})
+                Sustituir {pending} pendientes
               </button>
             )}
           </div>
         </div>
 
-        <div className="manual-controls">
-          <label>
-            Categoría manual
-            <input value={manual} onChange={(e) => setManual(e.target.value)} />
-          </label>
-          <label className="check-inline">
+        <label className="search">
+          Buscar en todo el expediente
+          <span>
+            <IconSearch size={17} />
             <input
-              type="checkbox"
-              checked={column}
-              onChange={(e) => setColumn(e.target.checked)}
+              type="search"
+              placeholder="Buscar nombre, DNI, correo, cifra o ubicación"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                applySearch(e.target.value);
+              }}
             />
-            <span>Marcar columna completa</span>
-          </label>
-        </div>
+          </span>
+        </label>
 
-        <details className="disclosure-card">
-          <summary>Etiquetar un término en todo el expediente</summary>
-          <div className="bar">
-            <label>
-              Término literal
-              <input
-                type="text"
-                placeholder="Ej. Nébula Labs"
-                value={termToLabel}
-                onChange={(e) => setTermToLabel(e.target.value)}
-              />
-            </label>
-            <label>
-              Categoría
-              <input
-                type="text"
-                value={termCat}
-                onChange={(e) => setTermCat(e.target.value)}
-              />
-            </label>
+        <div className="pills" role="group" aria-label="Filtros rápidos">
+          {(
+            [
+              ["all", "Todos"],
+              ["pending", "Pendientes"],
+              ["findings", "Con hallazgos"],
+              ["clean", "Sin hallazgos"],
+              ...(page.ocrUsed ? ([["ocr", "De imagen"]] as const) : []),
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className="pill"
+              aria-pressed={page.filter === id}
+              onClick={() => applySearch(searchInput, id)}
+            >
+              {label}
+            </button>
+          ))}
+          {(searchInput || page.filter !== "all" || page.filterDocId) && (
             <button
               type="button"
-              disabled={busy || !termToLabel.trim()}
+              className="link"
               onClick={() => {
-                onCommand({
-                  op: "labelTerm",
-                  term: termToLabel,
-                  category: termCat,
-                });
-                setTermToLabel("");
+                setSearchInput("");
+                applySearch("", "all", "");
               }}
             >
-              Etiquetar todas las apariciones
+              Limpiar filtros ({shownTotal}/{page.total})
             </button>
-          </div>
-        </details>
-
-        <details open={page.ocrUsed} className="disclosure-card">
-          <summary>Cobertura de extracción ({page.warnings.length})</summary>
-          {page.warnings.map((w, i) => (
-            <p key={i}>{w}</p>
-          ))}
-        </details>
+          )}
+        </div>
       </section>
 
-      <p className="guide-note">
-        Revisa también los bloques sin coincidencias. Un nombre, cargo o hecho
-        empresarial puede identificar al cliente. Aprobar confirma la revisión
-        de todo el caso.
+      <div className="tools">
+        {tools}
+        <details className="fold">
+          <summary>Herramientas para marcar a mano</summary>
+          <div className="fold-body">
+            <div className="fields">
+              <label>
+                Término literal
+                <input
+                  type="text"
+                  placeholder="Nébula Labs"
+                  value={termToLabel}
+                  onChange={(e) => setTermToLabel(e.target.value)}
+                />
+              </label>
+              <label>
+                Categoría
+                <input
+                  type="text"
+                  value={termCat}
+                  onChange={(e) => setTermCat(e.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                disabled={busy || !termToLabel.trim()}
+                onClick={() => {
+                  onCommand({
+                    op: "labelTerm",
+                    term: termToLabel,
+                    category: termCat,
+                  });
+                  setTermToLabel("");
+                }}
+              >
+                Etiquetar todas las apariciones
+              </button>
+            </div>
+            <div className="fields">
+              <label>
+                Categoría manual
+                <input
+                  value={manual}
+                  onChange={(e) => setManual(e.target.value)}
+                />
+                <small>La que pone «Marcar selección o bloque».</small>
+              </label>
+              <label>
+                Cómo buscar nombres y empresas
+                <span className="select">
+                  <select
+                    value={page.nerMode}
+                    onChange={(e) =>
+                      onCommand({
+                        op: "setNerMode",
+                        nerMode: e.target.value as NerMode,
+                      })
+                    }
+                  >
+                    <option value="fast">Búsqueda rápida</option>
+                    <option value="onnx">A fondo, con IA en tu equipo</option>
+                    <option value="rules">No buscarlos</option>
+                  </select>
+                  <IconChevronDown size={16} />
+                </span>
+              </label>
+            </div>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={column}
+                onChange={(e) => setColumn(e.target.checked)}
+              />
+              <span>Al marcar, aplicar a la columna completa</span>
+            </label>
+          </div>
+        </details>
+        <details open={page.ocrUsed} className="fold">
+          <summary>Qué partes se han leído ({page.warnings.length})</summary>
+          <div className="fold-body">
+            {page.warnings.map((w, i) => (
+              <p key={i}>{w}</p>
+            ))}
+          </div>
+        </details>
+        {onBackToGuided && (
+          <button type="button" className="quiet small" onClick={onBackToGuided}>
+            <IconArrowLeft size={16} />
+            <span>Volver a la vista sencilla</span>
+          </button>
+        )}
+      </div>
+
+      <p className="hint">
+        Mira también los bloques sin coincidencias: un nombre, un cargo o un
+        hecho pueden identificar al cliente.
       </p>
 
       {page.blocks.length === 0 ? (
-        <div className="notice">
-          Ningún bloque coincide con el filtro o búsqueda actual.
-        </div>
+        <p className="notice">Ningún bloque coincide con la búsqueda.</p>
       ) : (
-        <div className="blocks-stream">
+        <div className="blocks">
           {page.blocks.map((b, idx) => (
             <article key={b.id}>
-              <div className="row">
-                <span className="block-location">
-                  {page.offset + idx + 1}. {b.location}
-                </span>
-                <small className="block-meta">
-                  {b.ocrConfidence !== undefined
-                    ? `OCR (${b.ocrConfidence}%) · `
-                    : ""}
-                  {b.hidden ? "Oculto u opcional · " : ""}
-                  {b.reviewOnly
-                    ? "Solo revisión"
-                    : b.kind === "cell"
-                      ? "Celda"
-                      : "Texto"}
-                </small>
-              </div>
-              <div className="block-content-row">
+              <p className="passage-where">
+                {page.offset + idx + 1}. {b.location}
+                {b.ocrConfidence !== undefined
+                  ? ` · de imagen (${b.ocrConfidence}%)`
+                  : ""}
+                {b.hidden ? " · oculto u opcional" : ""}
+                {b.reviewOnly ? " · solo revisión" : ""}
+              </p>
+              <div className="block-content">
                 <textarea
                   id={"b-" + b.id}
                   readOnly
@@ -382,7 +351,7 @@ export function DetailedReview({
                 />
                 <button
                   type="button"
-                  className="btn-sm"
+                  className="small"
                   disabled={busy || !b.text}
                   onClick={() => mark(b)}
                 >
@@ -397,11 +366,12 @@ export function DetailedReview({
                   );
                   return (
                     <div
-                      className={"finding " + (isNer ? "ner-hit" : "")}
+                      className={"finding" + (isNer ? " ner-hit" : "")}
                       key={f.id}
                     >
                       <button
                         type="button"
+                        className={f.decision ? "decided" : ""}
                         aria-expanded={expanded === f.id}
                         disabled={busy}
                         onClick={() => startDecision(f)}
@@ -411,65 +381,36 @@ export function DetailedReview({
                       </button>
                       {!f.decision && f.category !== "SECRETO" && (
                         <span className="quick-actions">
-                          <button
-                            type="button"
-                            className="quiet"
-                            disabled={busy}
-                            onClick={() =>
-                              onCommand({
-                                op: "decide",
-                                id: f.id,
-                                same: false,
-                                decision: { action: "replace" },
-                              })
-                            }
-                          >
-                            Etiquetar
-                          </button>
-                          <button
-                            type="button"
-                            className="quiet"
-                            disabled={busy}
-                            onClick={() =>
-                              onCommand({
-                                op: "decide",
-                                id: f.id,
-                                same: false,
-                                decision: { action: "keep" },
-                              })
-                            }
-                          >
-                            Conservar
-                          </button>
-                          <button
-                            type="button"
-                            className="quiet"
-                            disabled={busy}
-                            onClick={() =>
-                              onCommand({
-                                op: "decide",
-                                id: f.id,
-                                same: false,
-                                decision: { action: "suppress" },
-                              })
-                            }
-                          >
-                            Suprimir
-                          </button>
+                          {QUICK_DECISIONS.map(([action, label]) => (
+                            <button
+                              key={action}
+                              type="button"
+                              className="link"
+                              disabled={busy}
+                              onClick={() =>
+                                onCommand({
+                                  op: "decide",
+                                  id: f.id,
+                                  same: false,
+                                  decision: { action },
+                                })
+                              }
+                            >
+                              {label}
+                            </button>
+                          ))}
                         </span>
                       )}
                       <small>
-                        {isNer && (
-                          <span className="badge-ner">Sugerencia NER · </span>
-                        )}
+                        {isNer && "Posible nombre, compruébalo · "}
                         {humanEvidence(f.evidence)}
                       </small>
                       {expanded === f.id && (
-                        <div className="edit">
-                          <div className="edit-grid">
+                        <div className="edit well">
+                          <div className="fields">
                             <label>
                               Decisión
-                              <span className="select-wrap">
+                              <span className="select">
                                 <select
                                   aria-label="Decisión"
                                   value={replyAction}
@@ -484,10 +425,7 @@ export function DetailedReview({
                                     Generalizar
                                   </option>
                                 </select>
-                                <IconChevronDown
-                                  size={15}
-                                  className="select-chevron"
-                                />
+                                <IconChevronDown size={16} />
                               </span>
                             </label>
                             {replyAction === "replace" && (
@@ -504,7 +442,7 @@ export function DetailedReview({
                                   <input
                                     value={group}
                                     onChange={(e) => setGroup(e.target.value)}
-                                    placeholder="Mismo identificador para vincular alias"
+                                    placeholder="Mismo texto para unir alias"
                                   />
                                 </label>
                               </>
@@ -519,7 +457,7 @@ export function DetailedReview({
                               </label>
                             )}
                           </div>
-                          <label className="check-inline">
+                          <label className="check">
                             <input
                               type="checkbox"
                               checked={same}
@@ -549,15 +487,13 @@ export function DetailedReview({
       )}
 
       {shownTotal > 32 && (
-        <div className="bar tabular">
+        <div className="pager">
           <button
             type="button"
+            className="small"
             disabled={busy || !page.offset}
             onClick={() =>
-              onCommand({
-                op: "page",
-                offset: Math.max(0, page.offset - 32),
-              })
+              onCommand({ op: "page", offset: Math.max(0, page.offset - 32) })
             }
           >
             Anterior
@@ -568,6 +504,7 @@ export function DetailedReview({
           </span>
           <button
             type="button"
+            className="small"
             disabled={busy || page.offset + 32 >= shownTotal}
             onClick={() => onCommand({ op: "page", offset: page.offset + 32 })}
           >
@@ -575,6 +512,32 @@ export function DetailedReview({
           </button>
         </div>
       )}
-    </>
+
+      <div className="guide-submit">
+        {page.hasProse ? (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={readProse}
+              onChange={(e) => setReadProse(e.target.checked)}
+            />
+            <span>He leído el texto que sigue visible.</span>
+          </label>
+        ) : (
+          <span>Aprobar confirma la revisión de todos los bloques.</span>
+        )}
+        <button
+          type="button"
+          className="primary big"
+          disabled={
+            busy || !!pending || !page.total || (page.hasProse && !readProse)
+          }
+          onClick={onApprove}
+        >
+          <span>Aprobar y transformar</span>
+          <IconArrowRight size={17} />
+        </button>
+      </div>
+    </section>
   );
 }

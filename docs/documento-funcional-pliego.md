@@ -5,7 +5,7 @@
 | **Producto** | Pliego (`ofuscador-local`, v0.1.0) |
 | **Ámbito** | Consultoría y operaciones corporativas (Minsait) |
 | **Repositorio de referencia** | `https://github.com/aminelalam/Data-Anonymizer` |
-| **Estado del documento** | v2.0 · Fase 2 implementada y verificada (148 Vitest + 38 Playwright E2E en verde) |
+| **Estado del documento** | v2.0 · Fase 2 implementada y verificada (149 Vitest + 38 Playwright E2E en verde) |
 | **Fecha** | 2026-12-15 |
 
 ---
@@ -72,7 +72,7 @@ Documento o texto restaurado con los datos reales + aportación de la IA
 
 | Capa de verificación | Comando | Resultado verificado |
 |---|---|---|
-| **Pruebas unitarias, core, adaptadores, TTL, PPTX/XLSM y MCP** | `npm run test` (Vitest) | **16 archivos, 148 / 148 pruebas aprobadas** |
+| **Pruebas unitarias, core, adaptadores, TTL, PPTX/XLSM y MCP** | `npm run test` (Vitest) | **16 archivos, 149 / 149 pruebas aprobadas** |
 | **Compilación TypeScript estricta y build estático** | `npm run build` (`tsc --noEmit && vite build && node scripts/notices.mjs`) | **Exit 0** (`dist/` completo con `staticwebapp.config.json` y chunks lazy de `pptx` e `image-rewrite`) |
 | **Pruebas End-to-End en navegador real (Chromium)** | `npm run e2e` (Playwright) | **38 / 38 pruebas aprobadas** (incl. flujo rápido 1-clic con TTL, PPTX ofuscado + restaurado in-place y redacción destructiva PNG con 0 peticiones externas) |
 
@@ -86,7 +86,7 @@ Documento o texto restaurado con los datos reales + aportación de la IA
 | **Usuario de consulta rápida (1 clic)** | Proteger un documento o extracto en segundos sin revisar columna a columna ni configurar mapas. | Opción «No, ir directo» (`quickObfuscate`), niveles Lo justo/Equilibrado/Máximo, validación `OutputGuard` automática y descarga/copia directa. |
 | **Gestor de expedientes (Legal / Compras / RRHH)** | Proteger simultáneamente varios documentos de un mismo caso manteniendo coherencia de etiquetas entre contrato, presentación, facturas y anexos. | Expedientes multi-documento (`addFiles`), diccionario compartido, exportación en `.zip`, búsqueda y filtros globales. |
 | **Responsable de Cumplimiento / DPO / Seguridad** | Auditar que ningún dato sensible sale del equipo local, que los mapas caducan automáticamente y que las cabeceras/cifrado cumplen estándares corporativos. | CSP estricta (`default-src 'none'`), `OutputGuard`, caducidad TTL (1/3/7 días) y purga total en 2 pasos, cifrado AES-GCM 256 y borrado EXIF/XMP. |
-| **Arquitecto / Equipo TI Minsait** | Publicar Pliego en Azure Static Web Apps con Entra ID e integrar el servidor MCP local con Azure OpenAI en IDEs/asistentes corporativos. | `public/staticwebapp.config.json`, `.github/workflows/azure-static-web-apps.yml`, `mcp/pliego-mcp.mjs` y suite completa de 148 + 38 tests. |
+| **Arquitecto / Equipo TI Minsait** | Publicar Pliego en Azure Static Web Apps con Entra ID e integrar el servidor MCP local con Azure OpenAI en IDEs/asistentes corporativos. | `public/staticwebapp.config.json`, `.github/workflows/azure-static-web-apps.yml`, `mcp/pliego-mcp.mjs` y suite completa de 149 + 38 tests. |
 
 ---
 
@@ -96,7 +96,7 @@ Documento o texto restaurado con los datos reales + aportación de la IA
 
 Disponible directamente desde la pantalla de **Entrada (`ImportStage`)** tanto para archivos como para texto pegado:
 
-1. El usuario selecciona el **Nivel de ofuscación** (`Micro`, `Medio` o `Macro`).
+1. El usuario añade el documento o pega el texto.
 2. Elige **«No, ir directo»** y cuánto ocultar.
 3. El Web Worker ejecuta el comando `op: "quickObfuscate"`:
    - Parsea el documento (o expediente multi-documento) y ejecuta detección según el perfil seleccionado (`rules`, `fast` u `onnx` + OCR si aplica).
